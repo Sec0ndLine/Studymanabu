@@ -6,6 +6,8 @@ About ten minutes, from installing the app to your first review.
 
 Look under [Releases](https://github.com/Sec0ndLine/Studymanabu/releases) for the newest version.
 
+**Windows 10 and 11:** download `Studymanabu-…-Windows-Installer.exe`, double-click it and follow the steps. If Windows shows a blue warning, choose **More info**, then **Run anyway**. It appears because the installer is not signed.
+
 **Debian, Ubuntu, Mint:** download the `.deb` file and run this in the download folder:
 
 ```sh
@@ -21,11 +23,13 @@ chmod +x Studymanabu_*_amd64.AppImage
 
 **Check the download (optional):** put `SHA256SUMS` into the same folder and run `sha256sum -c --ignore-missing SHA256SUMS`. It should say `OK`.
 
-**No finished file, or Windows?** You can [build the app yourself](../README.md#build-it-yourself). The Windows version has never been tested on a real Windows computer.
+**No finished file?** You can [build the app yourself](../README.md#build-it-yourself).
 
 ## 2. Hatch your first Minis
 
 Three eggs wait for you at the first start. (Prefer German? Choose **Deutsch** at the top of the same window.) Click them, and a small pixel creature hatches from each one. Luck alone decides which ones you get. Then choose who comes with you first.
+
+After that, a short introduction helps you set up your start page, colours and canvas, and a tour shows you the most important moves. You can start it again under **Settings › About Studymanabu**.
 
 ## 3. Write a note
 

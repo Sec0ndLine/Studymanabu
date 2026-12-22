@@ -4,6 +4,8 @@ import { begin, chooseLanguage } from './start.js';
 import {enterStudy,installClock,stopStudy} from './miniTime.js'
 import {installPause} from './pauseHelper.js'
 import {studio,pages,newJournal,germanWords} from './studio.js';
+import { boards } from './boardsPage.js';
+import { introduction } from './einfuehrung.js';
 // Studymanabu app shell: routing, sidebar, search, settings and wiring of the views.
 
 import * as S from './store.js';
@@ -70,8 +72,14 @@ const app = {
   pickNode(cb) { openPalette({ pick: cb }); },
   search(q) { openPalette({ query: q }); },
   newDoc(kind) { newDoc(kind); },
+  /** Das Menü eines Dokuments oder Canvas wie in der Seitenleiste. */
+  itemMenu(id, x, y) {
+    const row = document.querySelector(`#tree .tree-item[data-id="${CSS.escape(id)}"]`);
+    if (row) row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    else menu(x, y, [{ label: _t('Öffnen'), run: () => app.open(id) }]);
+  },
   /** Neu zeichnen, wenn ein Dialog die offene Übersicht verändert hat. */
-  refresh() { drawTree(); if (['home', 'cards'].includes(current?.kind)) route(); },
+  refresh() { drawTree(); if (['home', 'cards', 'boards'].includes(current?.kind)) route(); },
   tutor: null,
 };
 app.tutor = createTutor(app);
@@ -90,7 +98,8 @@ window.addEventListener('hashchange', route);
 function route() {
   stopStudy()
   const opts = pendingRouteOpts; pendingRouteOpts = {};
-  const [, kind, id] = location.hash.match(/^#\/(\w+)\/?([\w:-]*)/) || [];
+  let [, kind, id] = location.hash.match(/^#\/(\w+)\/?([\w:-]*)/) || [];
+  kind ||= S.settings.startPage; // ohne Ziel beginnt die App dort, wo du es möchtest
   // clear `current` first: destroy() may save settings, and change listeners must not see the old view
   const old = current;
   current = null;
@@ -555,7 +564,7 @@ treeEl.addEventListener('drop', (e) => {
 document.addEventListener('dragend', () => { treeEl.classList.remove('drop-root'); for (const el of treeEl.querySelectorAll('.drop-before, .drop-in')) el.classList.remove('drop-before', 'drop-in'); });
 
 function updateNav() {
-  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===current?.kind));
+  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===(current?.kind==='board'?'boards':current?.kind)));
   const now = Date.now(), due = KB.studyQueue(now).due.length, fresh = KB.dueCount(now) - due, badge = $('#dueBadge');
   badge.textContent = due ? String(due) : fresh ? '+' + fresh : '';
   badge.classList.toggle('fresh', !due);
@@ -576,6 +585,8 @@ function drawSide() {
   for (const el of document.querySelectorAll('[data-tt]')) { el.title = t(el.dataset.tt); el.setAttribute('aria-label', el.title); }
   $('#searchBtn').title = t('Suchen (Strg+K)');
   $('#tutorBtn').title = t('KI-Tutor (Strg+J)'); $('#tutorBtn').setAttribute('aria-label', t('KI-Tutor'));
+  const first = S.settings.startPage === 'boards' ? '#navBoards' : '#navReview'; // was dir wichtig ist, steht gleich unter „Heute“
+  if ($('.nav [data-page=home]').nextElementSibling !== $(first)) $('.nav [data-page=home]').after($(first));
   $('.nav-extra [data-page=words]').hidden = !germanWords();
   $('#moreBtn .peek').innerHTML = ['kana', ...(germanWords() ? ['words'] : []), 'album'].map((k) => symbol(k, 15, 1.6)).join('');
   $('#brand').title = 'Studymanabu ' + (S.meta.version || '');
@@ -620,6 +631,27 @@ const filterMenu = () => [
     { label: t('Alphabetisch (A–Z)'), on: treeSortAlpha(), run: () => { S.setSetting('treeSort', 'alpha'); drawTree(); } },
     { label: t('Eigene Reihenfolge (ziehen)'), on: !treeSortAlpha(), run: () => { S.setSetting('treeSort', 'manual'); drawTree(); } }]),
 ];
+// Rechtsklick auf einen Bereich der Leiste legt dort gleich etwas an
+const afterDeck = () => { S.setSetting('sideTab', 'decks'); drawSide(); app.refresh(); };
+const cardsMenu = () => [
+  { label: t('Neue Karteikarte'), icon: symbol('cards', 16), run: () => cardDialog({ after: app.refresh }) },
+  { label: t('Neuer Stapel'), icon: symbol('library', 16), run: () => deckDialog(null, afterDeck) },
+  '-',
+  { label: t('Jetzt üben'), icon: symbol('play', 16), run: () => app.review(null) },
+  { label: t('Alle Karten ansehen'), run: () => go('#/cards/table') },
+];
+const boardsMenu = () => [
+  { label: t('Neues Canvas'), icon: symbol('board', 16), run: () => newDoc('board') },
+  ...(boards().length ? [{ section: t('Zuletzt benutzt') }, ...boards().slice(0, 6).map((n) => ({ label: KB.titleOf(n.id), run: () => app.open(n.id) }))] : []),
+];
+const filesMenu = () => [
+  { label: t('Neue Notiz'), icon: symbol('doc', 16), run: () => newDoc('doc') },
+  { label: t('Neues Canvas'), icon: symbol('board', 16), run: () => newDoc('board') },
+  { label: t('Neuer Ordner'), icon: symbol('folderplus', 16), run: () => newFolder(null) },
+];
+for (const [el, items] of [['#navReview', cardsMenu], ['#tabDecks', cardsMenu], ['#navBoards', boardsMenu], ['.nav [data-page=library]', filesMenu], ['#tabDocs', filesMenu]])
+  $(el).addEventListener('contextmenu', (e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); menu(e.clientX || r.left + 40, e.clientY || r.bottom, items(), { focus: !e.clientX }); });
+$('#standDecks').addEventListener('contextmenu', (e) => { if (e.target.closest('.tree-item')) return; e.preventDefault(); menu(e.clientX, e.clientY, cardsMenu()); });
 $('#newBtn').onclick = (e) => dropMenu(e.currentTarget, newMenu());
 $('#filterBtn').onclick = (e) => { const items = filterMenu(); if (items.length) dropMenu(e.currentTarget, items); else toast(t('Hier gibt es noch nichts zu filtern.')); };
 $('#moreBtn').onclick = () => { S.setSetting('navMore', !S.settings.navMore); drawSide(); };
@@ -686,6 +718,7 @@ function openPalette(opts = {}) {
     { label: _t('Jetzt üben'), run: () => app.review(null) },
     { label: _t('KI-Tutor öffnen'), run: () => app.tutor.open() },
     { label: _t('Einstellungen'), run: () => openSettings() },
+    { label: _t('Einführung starten'), run: startIntro },
   ];
   function paint() {
     const q = input.value.trim();
@@ -744,8 +777,9 @@ function pickFrom(title, items, cb) {
 }
 
 // ---------- settings ----------
+function startIntro() { introduction(app, () => { drawSide(); drawTree(); if (current?.kind !== 'review') route(); }); }
 function openSettings(tab) {
-  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown });
+  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown, intro: startIntro });
 }
 
 function exportMarkdown() {
@@ -816,6 +850,6 @@ setInterval(updateNav, 60000);
   updateSaveState();
   route();
   setTimeout(() => maybeShowWhatsNew(openSettings), 600);
-  if (brandNew) setTimeout(firstStart, 700, (v) => { chooseLanguage(v); route(); });
+  if (brandNew) setTimeout(firstStart, 700, (v) => { chooseLanguage(v); route(); }, startIntro);
   resumeAchievements();
 })();

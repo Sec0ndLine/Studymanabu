@@ -34,7 +34,6 @@
 .havens .foilButtons .primaryMini:disabled{opacity:1;background:#d7e3cf;color:#23483f}
 .havens details{margin:18px 0;line-height:1.55;max-width:75ch}
 .havens summary{cursor:pointer;font-weight:600}
-.miniLevel{font-size:12px;align-self:center;color:inherit;text-decoration:none}
 @media(prefers-reduced-motion:no-preference){.minted{animation:mintMini .55s ease-out}@keyframes mintMini{from{transform:translateY(12px) rotate(-3deg);opacity:.2}}}
 .havenDeck{gap:54px 24px;padding-top:35px}
 .folio{--shineX:60%;--shineY:32%;--foilPower:0;--frame:13px;position:relative;perspective:1350px;isolation:isolate;min-width:0}
@@ -137,8 +136,6 @@ dialog.future{box-sizing:border-box;width:min(1000px,95vw);max-height:94vh;margi
 .futureCheck{display:block;margin-top:18px;cursor:pointer}
 @media(max-width:680px){.futureMain{grid-template-columns:minmax(0,1fr)}.futureCard{width:min(70%,260px)}}
 .fusionLine{color:#7a4d10}
-.liveCard{display:block;width:60px;height:90px;border-radius:7px;flex:none;box-shadow:0 2px 8px #0004}
-.miniLevel:has(.liveCard){display:flex;align-items:center;gap:12px}
 .fusionTable .fuseTabs,.fuseBar{display:flex;gap:8px;flex-wrap:wrap}
 .fusionTable .fuseTabs button{border-color:var(--foil)}
 .fuseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px;margin:20px 0;max-height:46vh;overflow:auto;padding:3px}
@@ -178,8 +175,7 @@ dialog.hatch.flight{background:none;border-color:transparent}
 .hatch.born button{background:#f7d8a1;color:#10202e}
 @media(prefers-reduced-motion:reduce){.hatchText{transition:none}}
 
-/* EP counter: one line while studying, a ring after the round. */
-.miniName{display:grid;gap:3px;min-width:96px}
+/* EP counter: one line that comes and goes while studying (leben.css), a ring after the round. */
 .epCounter{--epGold:#c98a12;--epNow:color-mix(in oklab,#fff var(--epGlow,0%),var(--epGold));font-variant-numeric:tabular-nums}
 :root[data-theme=dark] .epCounter,.epBig{--epGold:#f7d8a1}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .epCounter{--epGold:#f7d8a1}}

@@ -26,7 +26,7 @@ import { cut as cutCards, snapshot } from './miniActs.js';
 import { residents } from './residents.js';
 import { t, tn } from './i18n.js';
 import { openKnowledge } from './knowledge.js';
-import { cardsIn, eat as keepCards, living, newcomers, rescue, scopeOf } from './homes.js';
+import { areaAt, cardsIn, eat as keepCards, living, newcomers, rescue, scopeOf } from './homes.js';
 import { flight } from './flight.js';
 import { travel } from './shelf.js';
 import { miniTray } from './miniTray.js';
@@ -2230,7 +2230,7 @@ export function mountBoard(view, boardId, app) {
         it.type === 'frame' || branches.has(it.id) ? { label: it.folded ? _t('Ausklappen') : _t('Einklappen'), run: () => toggleFold(it) } : null,
         n ? { label: n.private ? _t('Privat aufheben') : _t('Privat (nie an KI senden)'), run: () => S.putNode(n.id, { private: !n.private }) } : null,
         it.type === 'arrow' || it.type === 'ink' ? null : it.eaten && spreadOut.has(it.eaten) ? { label: t('Wieder aufs Canvas legen'), run: () => minis.giveBack([...selection].filter((id) => S.items.get(id)?.eaten)) }
-          : { label: t('Vom Mini merken lassen'), run: () => minis.eat([...selection], shotsOf) },
+          : { label: t(it.type === 'frame' ? 'Bereich vom Mini aufsaugen lassen' : 'Vom Mini aufsaugen lassen'), run: () => minis.eat([...selection], shotsOf) },
         it.type === 'shape' ? { label: it.fill ? _t('Füllung entfernen') : _t('Füllen'), run: () => S.putItem(hit, { fill: !it.fill }) } : null,
         it.type === 'arrow' ? { label: _t('Beschriften …'), run: () => labelArrow(hit) } : null,
         '-',
@@ -2244,7 +2244,13 @@ export function mountBoard(view, boardId, app) {
       context.classList.add('canvas-menu');
       context.style.top = Math.max(6, Math.min(e.clientY, innerHeight - context.offsetHeight - 6)) + 'px';
     } else {
+      // Free space inside an area belongs to the area: what you can do with it comes first.
+      const area = areaAt(boardId, [wx, wy]), own = area && !area.eaten && !hidden.has(area.id) ? area : null;
       menu(e.clientX, e.clientY, [
+        ...(own ? [{ section: own.title ? t('Bereich „{x}“', { x: own.title.slice(0, 40) }) : t('Bereich') },
+          { label: t('Bereich vom Mini aufsaugen lassen'), run: () => minis.eat([own.id], shotsOf) },
+          { label: _t('Umbenennen …'), run: () => { select([own.id]); renameFrame(own.id); } },
+          { label: t('Bereich auswählen'), run: () => select([own.id]) }, '-'] : []),
         { label: _t('Notiz hier'), kbd: 'N', run: () => startEditing(addNoteAt(wx, wy)) },
         { label: _t('Haftnotiz hier'), kbd: 'S', run: () => startEditing(addItem('sticky', wx, wy)) },
         { label: _t('Text hier'), kbd: 'T', run: () => startEditing(addItem('text', wx, wy)) },
@@ -2432,6 +2438,7 @@ export function mountBoard(view, boardId, app) {
     over: (x, y) => { const el = document.elementFromPoint(x, y); return !!el && root.contains(el) && !el.closest('.toolbar, .zoombar, .minimap, .navpanel'); },
     place(k, x, y) { const [px, py] = localPoint({ clientX: x, clientY: y }); minis.place(k, [px, py + 58]); },
     centre(k) { const n = living(boardId).length; minis.place(k, [W / 2 + (n % 5 - 2) * 70, H / 2 + (n % 3) * 34]); },
+    home: (seed) => minis.home(seed),
     show(seed) { const p = minis.show(seed); if (p) animateTo(C.fitRect({ x: p.x - 240, y: p.y - 200, w: 480, h: 320 }, W, H, 40, Math.max(.6, Math.min(1.2, cam.z)))); },
     close() { dock.close(); closeMenu(); },
   });

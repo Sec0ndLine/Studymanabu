@@ -18,6 +18,10 @@ import { gapeAt, hopOf, isSoft, pace, standBeside } from './miniMoves.js';
 import { awayOf, entryOf, keepOf } from './miniKinds.js';
 import { appear, TIMES } from './miniSpawn.js';
 import { peek } from './miniPeek.js';
+import { homeDoor } from './miniHome.js';
+import { homeQuest, questMark, questsOn, questWords } from './miniQuest.js';
+import { emote, OWN, ownLife } from './miniIdle.js';
+import { chase, throwBall, toyOn } from './miniBall.js';
 import { held, isSword, take } from '../werkstatt/sword.js';
 import { painter, feeling } from '../werkstatt/crowd.js';
 import { form } from '../werkstatt/progress.js';
@@ -42,7 +46,7 @@ export function residents(root, board, { onopen }) {
   function hush() { round++; speaker = null; box.clear(); }
   const look = peek(root, id, (r) => {
     const area = H.areaAt(id, [r.pos.x, r.pos.y]), free = area && !area.eaten && inArea(area).length > 1;
-    return { open: board.open(r.home.id), spread: () => spread(r.home.id), collect: () => collect(r.home.id), know: () => onopen(r.home.id), ask: () => talk(r), area: free ? area : null, take: (a) => eat([a.id], board.shots, r.home.id), sword: isSword(r.k) };
+    return { open: board.open(r.home.id), spread: () => spread(r.home.id), collect: () => collect(r.home.id), know: () => onopen(r.home.id), ask: () => talk(r), area: free ? area : null, take: (a) => eat([a.id], board.shots, r.home.id), home: () => goHome(r), sword: isSword(r.k) };
   });
   const inArea = (area) => { const items = S.itemsOf(id); return H.eatable(items, [area.id], (f) => membersOf(f, items, board.world), branchIndex(items)); };
 
@@ -53,23 +57,25 @@ export function residents(root, board, { onopen }) {
     for (const r of list) if (!homes.some((o) => o.id === r.home.id)) { r.el.remove(); if (speaker === r) hush(); if (drag?.r === r) drag = null; }
     list = homes.map((home) => {
       const r = list.find((x) => x.home.id === home.id) || arrive(home), k = { ...H.lookOf(home, all), food: H.foodOf(id, home.id) };
-      r.home = home;
+      r.home = home; r.questAt = Math.min(r.questAt, performance.now() + 900);
       const key = [k.seed, form(k), k.farbe, k.akzent, k.coat, k.food.theme, k.food.level].join();
       if (key !== r.look) {
         if (r.look && r.k.food.level !== k.food.level) r.jump = performance.now();
-        r.look = key; r.art = painter(k, SIZE, reduced.matches); r.sway = carry(r.art.canvas, isSoft(k)); r.el.replaceChildren(r.art.canvas);
+        r.look = key; r.art = painter(k, SIZE, reduced.matches); r.sway = carry(r.art.canvas, isSoft(k)); r.el.replaceChildren(r.art.canvas, r.mark.el); r.life.dress(k, r.art);
       }
       r.k = k; r.el.setAttribute('aria-label', t('{x}: zeigen, was es sich gemerkt hat', { x: k.name }));
       return r;
     });
   }
   function arrive(home) {
-    const el = h('button', { type: 'button', class: 'miniPet miniHome' }), r = { home, el, look: '', pos: { x: home.x, y: home.y }, goal: null, rest: performance.now() + 4000 + Math.random() * 9000, jump: -1e9, gaze: [0, 0], visit: null, open: null, step: 0, placed: '', joy: 0 };
+    const el = h('button', { type: 'button', class: 'miniPet miniHome' }), r = { home, el, look: '', pos: { x: home.x, y: home.y }, goal: null, rest: performance.now() + 4000 + Math.random() * 9000, jump: -1e9, gaze: [0, 0], visit: null, open: null, step: 0, placed: '', joy: 0, prop: '', propUntil: 0, met: 0, ball: {}, questAt: 0 };
+    r.mark = questMark(el, () => quest(r)); r.life = ownLife(el, () => reduced.matches);
     el.addEventListener('mousedown', (e) => e.preventDefault());
     el.addEventListener('pointerdown', (e) => { look.hide(); if (e.button === 0 && !r.visit && !r.open && held() === null) drag = { r, id: e.pointerId, x: e.clientX, y: e.clientY }; });
     el.addEventListener('click', () => { if (dragged || r.open || held() === r.k.seed) return; if (H.cardsIn(id, r.home.id).length) onopen(r.home.id); else look.pin(r); });
     el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !drag && !speaker && held() === null && board.calm()) look.near(r); });
-    el.addEventListener('pointerleave', look.away);
+    el.addEventListener('pointerleave', () => { look.away(); r.life.leave(); });
+    el.addEventListener('pointermove', (e) => { if (!drag) r.life.stroke(e); });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); look.hide(); menu(e.clientX, e.clientY, options(r)); });
     root.append(el);
     return r;
@@ -77,6 +83,7 @@ export function residents(root, board, { onopen }) {
   const options = (r) => !H.cardsIn(id, r.home.id).length ? [
     H.areaAt(id, [r.pos.x, r.pos.y]) ? { label: t('Bereich aufnehmen'), run: () => eat([H.areaAt(id, [r.pos.x, r.pos.y]).id], board.shots, r.home.id) } : null,
     isSword(r.k) ? { label: t('Aufheben (E)'), run: () => lift(r) } : null,
+    ...games(r),
     { label: t('Nach Hause schicken'), run: () => goHome(r) },
   ].filter(Boolean) : [
     board.open(r.home.id) ? { label: t('Wieder einsammeln'), run: () => collect(r.home.id) } : { label: t('Alles ausspucken'), run: () => spread(r.home.id) },
@@ -84,9 +91,38 @@ export function residents(root, board, { onopen }) {
     { label: t('Frag mich etwas'), run: () => talk(r) },
     isSword(r.k) ? { label: t('Aufheben (E)'), run: () => lift(r) } : null,
     H.cardsIn(id, r.home.id).some(H.needsQuestion) ? { label: t('Fragen vorschlagen'), run: () => suggest(r.home.id) } : null,
+    ...games(r),
     '-',
     { label: t('Alles zurückholen'), run: () => giveBack(H.cardsIn(id, r.home.id).map((it) => it.id)) },
+    { label: t('Nach Hause schicken'), run: () => goHome(r) },
   ].filter(Boolean);
+
+  /** Playing, only where movement is wanted. */
+  const games = (r) => (reduced.matches ? [] : [
+    { label: t('Ball spielen'), run: () => { look.hide(); hush(); throwBall(root, board.view, r.screen || [200, 200]); } },
+    { label: t('Kunststück zeigen'), run: () => { look.hide(); r.goal = null; r.life.play(OWN[Math.floor(Math.random() * OWN.length)]); } }]);
+
+  // ---------- quests ----------
+  const freeArea = (r) => { const area = H.areaAt(id, [r.pos.x, r.pos.y]); return area && !area.eaten && r.asked !== area.id ? area : null; };
+  function seeQuest(r, now) {
+    if (now < r.questAt) return;
+    r.questAt = now + 15000;
+    const area = questsOn() ? freeArea(r) : null;
+    r.quest = questsOn() ? homeQuest(id, r.home.id, area ? inArea(area).length - 1 : 0) : null;
+    r.mark.set(r.quest);
+  }
+  function quest(r) {
+    r.questAt = 0; seeQuest(r, performance.now());
+    if (!r.quest) return;
+    const q = r.quest, w = questWords(q), area = q.kind === 'area' ? freeArea(r) : null;
+    look.hide(); hush(); speaker = r; r.goal = null; r.jump = performance.now();
+    box.say({ name: r.k.name, lead: w.lead, text: w.text, foot: [btn(w.yes, () => {
+      hush();
+      if (q.kind === 'due') board.app.review(H.scopeOf(id, r.home.id));
+      else if (q.kind === 'ask') suggest(r.home.id);
+      else if (area && S.items.get(area.id)) eat([area.id], board.shots, r.home.id);
+    }, 'main'), btn('Später', () => { if (area) { r.asked = area.id; r.questAt = 0; } hush(); })] });
+  }
 
   // ---------- put here by hand ----------
   /** x, y: where it is let go, in the board view. It comes in its own way. */
@@ -111,7 +147,21 @@ export function residents(root, board, { onopen }) {
     r.asked = area.id; hush(); speaker = r;
     box.say({ name: r.k.name, lead: t('Soll ich mir diesen Bereich merken?'), text: (area.title ? `„${short(clean(area.title), 60)}“: ` : '') + tn('{n} Element', '{n} Elemente', n), foot: [btn('Alles aufnehmen', () => { hush(); if (S.items.get(area.id)) eat([area.id], board.shots, r.home.id); }, 'main'), btn('Nein', hush)] });
   }
-  function goHome(r) { look.hide(); hush(); if (!reduced.matches && r.screen) puff(root, r.screen, r.k.akzent || '#f7d8a1'); H.leave(id, r.home.id); board.changed(); sync(); }
+  /** It leaves. What it kept stays with you: those cards lie on the board again. */
+  function goHome(r) {
+    const cards = H.cardsIn(id, r.home.id).map((it) => it.id), at = [r.home.x, r.home.y], k = r.k;
+    look.hide(); act?.stop(); hush(); r.visit = r.open = null;
+    if (!reduced.matches && r.screen) puff(root, r.screen, k.akzent || '#f7d8a1');
+    S.tx(() => { if (cards.length) H.giveBack(cards); H.leave(id, r.home.id); });
+    board.changed(); sync();
+    toast(cards.length ? tn('{x} ist zu Hause. {n} Element liegt wieder auf dem Canvas', '{x} ist zu Hause. {n} Elemente liegen wieder auf dem Canvas', cards.length, { x: k.name }) : t('{x} ist zu Hause', { x: k.name }), { ms: 6000, action: { label: t('Zurückholen'), run: () => {
+      if (dead) return;
+      const home = H.place(id, k, at), left = cards.filter((x) => S.items.get(x) && !S.items.get(x).eaten);
+      if (left.length) H.eat(id, home.id, left);
+      board.changed(); sync();
+    } } });
+  }
+  const door = homeDoor(root);
 
   // ---------- showing everything it keeps ----------
   function spread(homeId) { const r = list.find((x) => x.home.id === homeId); if (r && !board.open(homeId)) speak2(r, board.spread(homeId, mouthOf(r))); }
@@ -141,14 +191,14 @@ export function residents(root, board, { onopen }) {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; drag.on = true; hush(); drag.r.el.classList.add('carried'); }
     const b = root.getBoundingClientRect(), [x, y] = toWorld(board.view().cam, e.clientX - b.left, e.clientY - b.top + 58);
-    drag.r.pos = { x, y }; drag.r.goal = null;
+    drag.r.pos = { x, y }; drag.r.goal = null; door.at(e.clientX, e.clientY);
   };
   const dragEnd = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const { r, on } = drag; drag = null;
+    const { r, on } = drag, home = door.close(); drag = null;
     if (!on) return;
     dragged = true; setTimeout(() => { dragged = false; }); r.el.classList.remove('carried'); r.jump = performance.now(); r.rest = r.jump + 9000;
-    if (e.type === 'pointerup') { H.moveHome(id, r.home.id, [r.pos.x, r.pos.y]); setTimeout(() => offerArea(r), 450); } else r.goal = { x: r.home.x, y: r.home.y };
+    if (e.type === 'pointerup' && home) { r.pos = { x: r.home.x, y: r.home.y }; goHome(r); } else if (e.type === 'pointerup') { H.moveHome(id, r.home.id, [r.pos.x, r.pos.y]); setTimeout(() => offerArea(r), 450); } else r.goal = { x: r.home.x, y: r.home.y };
   };
   addEventListener('pointermove', dragMove, true); addEventListener('pointerup', dragEnd, true); addEventListener('pointercancel', dragEnd, true);
 
@@ -158,7 +208,9 @@ export function residents(root, board, { onopen }) {
     const items = S.itemsOf(id), all = H.eatable(items, ids, (f) => membersOf(f, items, board.world), branchIndex(items));
     if (!all.length) { toast(t('Das kann sich kein Mini merken.')); return; }
     const c = middle(all);
-    let moves = false, home = homeId ? H.homeOf(id, homeId) : H.homeNear(id, [c.x, c.y], H.REACH, H.living(id));
+    // Whoever already lives in the area takes it, however far its corner is.
+    const frame = ids.length === 1 && S.items.get(ids[0])?.type === 'frame' ? S.items.get(ids[0]) : null;
+    let moves = false, home = homeId ? H.homeOf(id, homeId) : (frame && H.living(id).find((o) => H.areaAt(id, [o.x, o.y])?.id === frame.id)) || H.homeNear(id, [c.x, c.y], H.REACH, H.living(id));
     if (!home) {
       moves = true;
       const pick = await choose();
@@ -218,6 +270,7 @@ export function residents(root, board, { onopen }) {
   function choose() {
     const here = new Set(H.living(id).map((o) => o.seed)), active = board.active(), all = roster().filter((k) => !here.has(k.seed)).sort((a, b) => (b.seed === active?.seed) - (a.seed === active?.seed));
     if (!all.length) { toast(t(here.size ? 'Alle deine Minis wohnen schon hier. Zieh eins näher heran.' : 'Dafür brauchst du ein Mini. Im Sammelbuch kannst du eins bekommen.')); return Promise.resolve(null); }
+    if (all.length === 1) return Promise.resolve(all[0]);
     return new Promise((resolve) => {
       let pick = null;
       const grid = h('div', { class: 'miniPick' }), find = h('input', { type: 'search', placeholder: t('Mini suchen …'), 'aria-label': t('Mini suchen …') });
@@ -298,7 +351,25 @@ export function residents(root, board, { onopen }) {
   }
 
   // ---------- pictures ----------
-  let grabbable = null;
+  let grabbable = null, greetAt = 0;
+  const free = (r, now) => !r.visit && !r.open && !r.due && !r.play && drag?.r !== r && speaker !== r && look.who !== r && held() !== r.k.seed && !r.el.hidden;
+  /** Two that stand close to each other say hello. */
+  function greet(now) {
+    const idle = list.filter((r) => free(r, now) && !r.goal && now - r.met > 45000);
+    for (const a of idle) for (const b of idle) {
+      if (a === b || a.met === now || b.met === now || Math.hypot(a.screen[0] - b.screen[0], a.screen[1] - b.screen[1]) > 112) continue;
+      const side = a.screen[0] < b.screen[0] ? 1 : -1, happy = Math.random() < .5;
+      a.met = b.met = now; a.turned = { gaze: [3 * side, 0], until: now + 3200 }; b.turned = { gaze: [-3 * side, 0], until: now + 3200 };
+      a.joy = b.joy = now + 3200; a.life.play(happy ? 'dance' : 'wave', now);
+      setTimeout(() => { if (!dead && free(b, performance.now())) { b.life.play(happy ? 'dance' : 'wave'); emote(b.el, 'heart'); } }, happy ? 0 : 900);
+      a.rest = b.rest = Math.max(a.rest, b.rest, now + 6000);
+    }
+  }
+  /** What it holds while it rests. */
+  function busyWith(r, now) {
+    if (now > r.propUntil) { r.prop = ['read', 'read', 'tea', 'lens', '', '', ''][Math.floor(Math.random() * 7)]; r.propUntil = now + 14000 + Math.random() * 16000; }
+    return r.prop;
+  }
   function tick(now) {
     if (dead) return;
     raf = requestAnimationFrame(tick);
@@ -307,6 +378,7 @@ export function residents(root, board, { onopen }) {
     const v = board.view(), away = board.away() || v.W < 320 || v.H < 260;
     grabbable = away ? null : swordNear();
     for (const r of list) show(r, now, dt, v, away);
+    if (!away && !reduced.matches && now > greetAt) { greetAt = now + 700; greet(now); }
     look.tick(v);
     if (speaker && away) hush();
     if (speaker && !say.hidden) {
@@ -323,13 +395,16 @@ export function residents(root, board, { onopen }) {
       x = r.visit.from[0] + (r.visit.at[0] - r.visit.from[0]) * e; y = r.visit.from[1] + (r.visit.at[1] - r.visit.from[1]) * e; moving = q < 1 && !r.visit.cut; r.gaze = [r.visit.side * 3, 0]; r.step += dt * 260;
     } else if (!lifted) {
       if (r.open?.own && now > r.open.to) r.open = null;
+      const toy = reduced.matches || r.open || inHand || speaker === r ? null : chase(toyOn(root), r.pos, v.cam.z, now, r.ball);
+      if (toy) { r.goal = toy.goal; r.play = true; look.hide(); if (toy.kick) { toyOn(root).kick(); r.jump = now; r.joy = now + 1500; if (toyOn(root).kicks % 3 === 1) emote(r.el, 'star'); } }
+      else if (r.play) { r.play = false; r.goal = { x: r.home.x, y: r.home.y }; r.rest = now + 9000; }
       if (!r.open && !inHand && look.who !== r && !r.goal && now > r.rest && speaker !== r) { r.goal = stroll(r); r.rest = now + 9000 + Math.random() * 15000; }
       if (r.goal && speaker !== r && !inHand && look.who !== r) {
-        const dx = r.goal.x - r.pos.x, dy = r.goal.y - r.pos.y, d = Math.hypot(dx, dy), go = Math.min(d, (r.v = pace(r.v || 0, d > AREA * 1.5 ? 420 : 90, d, dt)) * dt);
+        const dx = r.goal.x - r.pos.x, dy = r.goal.y - r.pos.y, d = Math.hypot(dx, dy), go = Math.min(d, (r.v = pace(r.v || 0, r.play ? 330 / v.cam.z : d > AREA * 1.5 ? 420 : 90, d, dt)) * dt);
         if (reduced.matches || d < 2) { r.pos = { x: r.goal.x, y: r.goal.y }; r.goal = null; }
         else { r.pos = { x: r.pos.x + dx / d * go, y: r.pos.y + dy / d * go }; r.step += go * Math.max(.6, v.cam.z); moving = true; r.gaze = [clamp(Math.round(dx / 25), -3, 3), clamp(Math.round(dy / 50), -2, 2)]; }
         [x, y] = toScreen(v.cam, r.pos.x, r.pos.y);
-      } else { r.gaze = [0, 0]; r.v = 0; }
+      } else { r.gaze = now < r.turned?.until ? r.turned.gaze : [0, 0]; r.v = 0; }
     }
     r.screen = [x, y];
     const out = away || x < -70 || x > v.W + 70 || y < -20 || y > v.H + SIZE;
@@ -342,12 +417,18 @@ export function residents(root, board, { onopen }) {
     const coming = r.due && now < r.due;
     if (r.due && !coming) { r.due = 0; r.jump = now; r.joy = now + 3000; r.art.canvas.animate(r.entry === 'steel' ? [{ translate: '0 -140px', scale: '.8 1.3' }, { translate: '0 0', scale: '1.15 .8', offset: .5 }, { translate: '0 0', scale: '1 1' }] : [{ scale: '.1 .1', translate: '0 30px' }, { scale: '1.15 .9', translate: '0 0', offset: .6 }, { scale: '1 1', translate: '0 0' }], { duration: r.entry === 'steel' ? 260 : 320, easing: 'ease-out' }); }
     r.el.classList.toggle('coming', !!coming);
-    const gape = gapeAt(r.open, now);
-    r.art.paint(now, { gaze: r.gaze, jump: r.jump, mood: now < r.joy ? 1 : feeling(r.k.record), talk: speaker === r && box.talking(), arms: lifted ? 'flail' : r.visit ? 'up' : '', gape, only: inHand ? 'ground' : '' });
+    const gape = gapeAt(r.open, now), rests = !moving && !lifted && !coming && !inHand && !r.goal && !r.visit && !r.open;
+    seeQuest(r, now); r.el.classList.toggle('speaking', speaker === r);
+    if (rests && speaker !== r && look.who !== r) r.life.idle(now); else if (moving || lifted || r.visit || r.open) { if (r.life.busy(now)) r.life.stop(); r.life.later(3000); }
+    const face = inHand ? null : r.life.face(now);
+    r.art.paint(now, { gaze: r.gaze, jump: r.jump, mood: now < r.joy ? 1 : feeling(r.k.record), talk: speaker === r && box.talking(), arms: lifted ? 'flail' : r.visit ? 'up' : '', gape, only: inHand ? 'ground' : '', prop: rests && !face && now > r.joy ? busyWith(r, now) : '', ...face });
   }
   /** Somewhere in its area, if possible not on top of a card. */
   function stroll(r) {
     const area = H.areaAt(id, [r.home.x, r.home.y], r.home.id), cards = S.itemsOf(id).filter((it) => board.shown(it.id) && it.type !== 'arrow' && it.type !== 'ink' && it.type !== 'frame').map(board.world);
+    // Now and then it visits a neighbour, as long as both belong to the same area.
+    const friend = Math.random() < .35 && list.filter((x) => x !== r && !x.el.hidden && !x.visit && Math.hypot(x.pos.x - r.home.x, x.pos.y - r.home.y) < AREA * 2 && H.areaAt(id, [x.pos.x, x.pos.y], x.home.id)?.id === area?.id)[0];
+    if (friend) return { x: friend.pos.x + (r.pos.x < friend.pos.x ? -74 : 74), y: friend.pos.y };
     for (let i = 0; i < 8; i++) {
       const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * AREA; let x = r.home.x + Math.cos(a) * d, y = r.home.y + Math.sin(a) * d * .6;
       if (area) { x = clamp(x, area.x + Math.min(50, area.w / 2), area.x + Math.max(area.w / 2, area.w - 50)); y = clamp(y, area.y + Math.min(80, area.h / 2), area.y + Math.max(area.h / 2, area.h - 14)); } // it never leaves its area
@@ -364,6 +445,7 @@ export function residents(root, board, { onopen }) {
   sync(); raf = requestAnimationFrame(tick);
   return {
     eat, giveBack, suggest, place, spread, collect,
+    home(seed) { const r = list.find((x) => x.home.seed === seed); if (r) goHome(r); },
     show: (seed) => { const r = list.find((x) => x.home.seed === seed); if (r) r.jump = performance.now(); return r ? r.pos : null; },
     nameOf: (homeId) => list.find((x) => x.home.id === homeId)?.k.name || '', options: (homeId) => { const r = list.find((x) => x.home.id === homeId); return r ? options(r) : []; },
     lives: (seed) => H.living(id).some((o) => o.seed === seed),
@@ -375,6 +457,6 @@ export function residents(root, board, { onopen }) {
       act = strike(root, shots, { at: r.screen, colour: r.k.akzent || '#f7d8a1', visit: (at, side, open) => { r.visit = at && { from: at, at, side, start: 0, ms: 1, cut: true }; r.open = at ? open : null; if (at) r.jump = performance.now(); } }, board.view(), awayOf(r.k));
       return true;
     },
-    destroy() { dead = true; round++; act?.stop(); look.destroy(); for (const r of list) r.coming?.stop(); root.removeEventListener('pointermove', track, true); removeEventListener('keydown', grab, true); cancelAnimationFrame(raf); off(); removeEventListener('pointermove', dragMove, true); removeEventListener('pointerup', dragEnd, true); removeEventListener('pointercancel', dragEnd, true); for (const r of list) r.el.remove(); say.remove(); },
+    destroy() { dead = true; round++; door.close(); toyOn(root)?.end(); act?.stop(); look.destroy(); for (const r of list) r.coming?.stop(); root.removeEventListener('pointermove', track, true); removeEventListener('keydown', grab, true); cancelAnimationFrame(raf); off(); removeEventListener('pointermove', dragMove, true); removeEventListener('pointerup', dragEnd, true); removeEventListener('pointercancel', dragEnd, true); for (const r of list) r.el.remove(); say.remove(); },
   };
 }

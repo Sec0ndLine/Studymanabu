@@ -1,0 +1,11 @@
+/* Wo die Komplementärfarbe erscheint (js/farben.js rechnet sie aus). Ohne sie gilt überall die Hauptfarbe. */
+.nav-item em.due:not(.fresh, :empty) { min-width: 12px; padding: 1px 7px; border-radius: 9px; text-align: center; background: var(--comp-2, transparent); color: var(--comp, var(--accent)); }
+.nav-item.active em.due:not(.fresh) { color: var(--comp, var(--accent)); }
+.ls-due, .deck-info .due { color: var(--comp, var(--accent)); }
+.bar i, .thin i { background: var(--comp, var(--accent)); }
+.ls-ring .fg { stroke: var(--rc, var(--comp, var(--accent))); }
+.set-switch[aria-checked="true"] { background: var(--comp, var(--accent)); }
+.k-tabs [aria-selected="true"]::after { background: var(--comp, var(--accent)); }
+.studyPlan { background: linear-gradient(110deg, var(--paper) 55%, color-mix(in oklab, var(--comp-2, var(--paper)) 85%, var(--paper))); }
+.board .knowBar i { background: var(--comp, var(--accent)); }
+#tutorBtn .i { color: var(--comp, inherit); }

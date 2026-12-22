@@ -93,6 +93,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           sha256sum -c SHA256SUMS
-          sha256sum -- *-setup.exe >> SHA256SUMS
+          sha256sum -- *-Windows-Installer.exe >> SHA256SUMS
           gh release create "$TAG" --draft --verify-tag --title "Studymanabu ${TAG#v}" \
             --notes "Draft. Add the text for this version, test the files, then publish." -- *

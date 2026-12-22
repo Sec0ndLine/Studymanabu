@@ -28,7 +28,7 @@ function picture(items, links, W = 232, HH = 104) {
 }
 
 /**
- * act(r): { open, spread(), collect(), know(), ask(), take(area), sword() } · area(r): an area it could take in, or null
+ * act(r): { open, spread(), collect(), know(), ask(), take(area), home(), sword } · area(r): an area it could take in, or null
  * Returns { near(r), away(), hide(), pin(r), tick(view), get who() }.
  */
 export function peek(root, boardId, act) {
@@ -48,7 +48,7 @@ export function peek(root, boardId, act) {
       know.total ? h('div', { class: 'knowBar', role: 'meter', 'aria-valuenow': percent, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': t('Wie gut es sitzt') }, h('i', { style: { width: percent + '%' } })) : null,
       h('div', { class: 'peekActs' }, ...[know.items.length ? (a.open ? btn('Wieder einsammeln', a.collect, 'primary') : btn('Alles ausspucken', a.spread, 'primary')) : null,
         a.area ? btn('Bereich aufnehmen', () => a.take(a.area), know.items.length ? '' : 'primary') : null,
-        know.items.length ? btn('Was weißt du?', a.know) : null, know.items.length ? btn('Frag mich', a.ask) : null].filter(Boolean)),
+        know.items.length ? btn('Was weißt du?', a.know) : null, know.items.length ? btn('Frag mich', a.ask) : null, btn('Nach Hause', a.home, 'peekHome')].filter(Boolean)),
       a.sword ? h('small', {}, t('E nimmt es als Mauszeiger in die Hand')) : null].filter(Boolean));
     el.hidden = false; at = '';
   }

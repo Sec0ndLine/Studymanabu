@@ -6,7 +6,7 @@ Das Canvas soll beim Lernen frei werden, und trotzdem soll man spüren, dass das
 ## Was man sieht
 1. **Greifen:** Ein Mini lässt sich mit der Maus hochheben. Er baumelt, zappelt und federt beim Loslassen nach. Schleime ziehen sich dabei lang.
 2. **Schneiden:** Wer Karten löscht, sieht den Mini dorthin teleportieren und sie mit einem Schnitt zerteilen. Mehrere Karten: ein großer Schnitt. Danach ist er wieder, wo er war.
-3. **Merken:** Rechtsklick auf Karte, Auswahl oder Bereich → „Vom Mini merken lassen“. Er läuft hin, der Mund wird ein O, die Karte wackelt und verschwindet im Strudel. Schleime saugen so; alle anderen stecken die Karte vorerst mit einem Hüpfer ein, eigene Gesten kommen später.
+3. **Merken:** Rechtsklick auf Karte, Auswahl oder Bereich → „Vom Mini aufsaugen lassen“. Er läuft hin, der Mund wird ein O, die Karte wackelt und verschwindet im Strudel. Schleime saugen so; alle anderen stecken die Karte vorerst mit einem Hüpfer ein, eigene Gesten kommen später.
 4. **Wohnen:** Ist noch kein Bewohner in der Nähe (600 Canvas-Einheiten), wählt man einen Mini aus dem Sammelbuch. Er bleibt dort und läuft nur in seinem Bereich herum. Ziehen versetzt sein Zuhause. Auf einem Canvas können mehrere Minis wohnen, jeder einmal.
 5. **Abfragen:** Nach dem Fressen schlägt er eine Frage vor: „Soll ich dich das fragen?“ mit **Ja**, **Anpassen**, **Nicht nötig**. Erst bei Ja entsteht eine Karteikarte, in einem Stapel mit seinem Namen. Sie kommt ganz normal beim täglichen Lernen dran.
 6. **Wissen öffnen:** Klick auf den Bewohner zeigt seinen Bereich als verkleinerte Karte mit Verbindungen, dazu offene Fragen und Lernstand. Knöpfe: Abfragen, Karte zurückholen, Alles zurückholen, Als Lern-Map speichern. Das Gespräch bleibt beim Rechtsklick.

@@ -24,7 +24,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/quelle -v "$PWD/app/target
 aus=app/target/bau
 case $was in
   pruef) cp $aus/release/studymanabu app/fertig/Studymanabu-pruef ;;
-  windows) cp $aus/x86_64-pc-windows-gnu/release/bundle/nsis/*-setup.exe app/fertig/ ;;
+  windows) v=$(sed -n 's/^version = "\(.*\)"/\1/p' app/fenster/Cargo.toml | head -1) # der Name sagt, was die Datei ist
+     cp "$aus/x86_64-pc-windows-gnu/release/bundle/nsis/"*"_${v}_"*-setup.exe "app/fertig/Studymanabu-$v-Windows-Installer.exe" ;;
   *) cp $aus/release/studymanabu app/fertig/Studymanabu
      if [ "$was" = linux ]; then cp $aus/release/bundle/deb/*.deb $aus/release/bundle/appimage/*.AppImage app/fertig/; fi ;;
 esac

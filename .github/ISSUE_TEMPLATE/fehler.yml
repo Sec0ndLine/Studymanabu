@@ -31,7 +31,7 @@ body:
     id: system
     attributes:
       label: How do you run it?
-      options: ['Linux (.deb)', 'Linux (AppImage)', 'Windows (built it myself)', 'Browser (node server.js)']
+      options: ['Linux (.deb)', 'Linux (AppImage)', 'Windows (installer)', 'Browser (node server.js)']
     validations: { required: true }
   - type: input
     id: details

@@ -12,6 +12,7 @@ import {answerMini} from './miniTime.js'
 import {homeIslands} from './buddy.js'
 import {homeArt} from './homeArt.js'
 import {shelf} from './shelf.js'
+import {boardsPage} from './boardsPage.js'
 import words,{original436} from './words.js'
 import {parts} from './memory.js'
 import {t,tn,loc,lang} from './i18n.js'
@@ -21,7 +22,7 @@ import {symbol} from './symbole.js'
 import {heroText,recentDocs,homeDecks} from './heute.js'
 import {ring} from './lernstand.js'
 
-export const pages={home:'Heute',library:'Konzepte & Dateien',kana:'Hiragana',words:'Wortschatz',inseln:'Sammelbuch'}
+export const pages={home:'Heute',boards:'Canvas',library:'Konzepte & Dateien',kana:'Hiragana',words:'Wortschatz',inseln:'Sammelbuch'}
 const box=(cls,...kids)=>h('div',{class:cls},...kids)
 const b=(text,onclick,cls='btn')=>h('button',{class:cls,onclick},text)
 const go=k=>()=>location.hash='#/'+k
@@ -117,6 +118,7 @@ export function studio(view,page,app){
    list.length?h('ul',{class:'dlist'},list.map(docRowNew)):h('p',{class:'dim'},t('Noch leer. Mit dem Plus links oben legst du eine Notiz oder ein Canvas an.')),germanWords()?vocab:null)
   root.append(h('header',{class:'ph'},title(t('Heute')),h('p',{},new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))),goal,box('cols',deckBox,work))
  }
+ if(page==='boards'){root.classList.add('wide');boardsPage(root,{open:id=>app.open(id),create:()=>app.newDoc('board'),menu:app.itemMenu})}
  if(page==='library'){
   const input=h('input',{type:'file',hidden:true,onchange:async()=>{
    const f=input.files[0];if(!f)return

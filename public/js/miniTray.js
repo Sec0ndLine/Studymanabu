@@ -1,7 +1,7 @@
 // The Minis in the toolbar of a board: pull one out and drop it where it should live.
 
 import * as S from './store.js';
-import { h, toast } from './ui.js';
+import { h, menu, toast } from './ui.js';
 import { t } from './i18n.js';
 import { painter } from '../werkstatt/crowd.js';
 import { SELTEN_NAME } from '../werkstatt/life.js';
@@ -11,7 +11,7 @@ import { isSoft } from './miniMoves.js';
 const SIZE = 96, MANY = 12;
 const FACE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.4-1.8L14.3 20 12 18.2 9.7 20l-2.3-1.8zM9.5 10.5v1.5M14.5 10.5v1.5"/></svg>';
 
-/** board: { lives(seed), place(mini, clientX, clientY), centre(mini), show(seed), over(x, y), close() } */
+/** board: { lives(seed), place(mini, clientX, clientY), centre(mini), show(seed), home(seed), over(x, y), close() } */
 export function miniTray(root, toolbar, board) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const strip = h('div', { class: 'trayStrip' }), find = h('input', { type: 'search', placeholder: t('Mini suchen …'), 'aria-label': t('Mini suchen …') });
@@ -31,6 +31,7 @@ export function miniTray(root, toolbar, board) {
       tile.addEventListener('pointerdown', (e) => { if (e.button === 0 && !board.lives(k.seed)) { drag = { k, tile, id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType }; } });
       tile.addEventListener('dragstart', (e) => e.preventDefault());
       tile.addEventListener('click', () => { if (skip) return; if (board.lives(k.seed)) board.show(k.seed); else board.centre(k); mark(); });
+      tile.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); if (board.lives(k.seed)) menu(e.clientX, e.clientY, [{ label: t('Zeigen'), run: () => board.show(k.seed) }, { label: t('Nach Hause schicken'), run: () => { board.home(k.seed); mark(); } }]); });
       return { k, tile };
     });
     strip.replaceChildren(...tiles.map((x) => x.tile)); find.hidden = all.length <= MANY; find.value = '';

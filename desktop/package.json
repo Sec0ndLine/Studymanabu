@@ -1,7 +1,7 @@
 {
   "name": "studycraft-desktop",
   "productName": "Studymanabu",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Studymanabu as a desktop app: notes, an infinite canvas and flashcards.",
   "main": "main.js",
   "private": true,
