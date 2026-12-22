@@ -60,7 +60,7 @@ export function growRings(box, name) {
 }
 
 // ---------- Ansichten ----------
-const DEPTH = { home: 0, library: 1, cards: 1, kana: 1, words: 1, inseln: 1, doc: 2, board: 2, review: 2 }, ROW = ['home', 'cards', 'library', 'kana', 'words', 'inseln'];
+const DEPTH = { home: 0, library: 1, boards: 1, cards: 1, kana: 1, words: 1, inseln: 1, doc: 2, board: 2, review: 2 }, ROW = ['home', 'cards', 'boards', 'library', 'kana', 'words', 'inseln'];
 const TAB = ['home', 'decks', 'table', 'stats', 'exams'];
 /** Woher eine Ansicht kommt: 1 von rechts (tiefer hinein), -1 von links (zurück), nebenan nach der Reihenfolge der Leiste. */
 export function direction(from, to) {

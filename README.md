@@ -137,15 +137,15 @@ Finished files appear under [Releases](https://github.com/Sec0ndLine/Studymanabu
 
 | System | File | How |
 |---|---|---|
+| **Windows 10 and 11** | `Studymanabu-…-Windows-Installer.exe` | double-click it and follow the steps |
 | Debian, Ubuntu, Mint | `Studymanabu_…_amd64.deb` | `sudo apt install ./Studymanabu_…_amd64.deb` |
 | Other Linux systems | `Studymanabu_…_amd64.AppImage` | make it executable and start it |
-| Windows 10 and 11 | no finished file | [build it yourself](#build-it-yourself), for testing only |
 
 > [!NOTE]
 > The app starts in English and also speaks German. You can switch in the first window or later under **Settings › Appearance › Language**.
 
 > [!WARNING]
-> The Windows installer is not signed and has never been tested on a real Windows computer. Windows will warn you about it. Please do not use it for your only copy of important notes.
+> The Windows installer is not signed, so Windows warns you about it: choose **More info**, then **Run anyway**. The Windows version is still young. Please keep a backup of important notes.
 
 New here? [Getting started](docs/getting-started.md) takes you to your first card.
 
@@ -164,7 +164,7 @@ You need Linux with Docker. The first build downloads a lot and takes a while.
 
 ```sh
 app/bau/bauen.sh linux      # .deb, AppImage and the plain program
-app/bau/bauen.sh windows    # Windows installer (unsigned, untested)
+app/bau/bauen.sh windows    # Windows installer (unsigned)
 ```
 
 The results are in `app/fertig/`.
@@ -188,7 +188,7 @@ These are plans without dates:
 - [ ] Reading PDFs with highlights
 - [ ] Sync between devices
 - [ ] A phone app
-- [ ] A tested and signed Windows version
+- [ ] A signed Windows version
 
 What has changed so far is in the [changelog](CHANGELOG.md) (German).
 

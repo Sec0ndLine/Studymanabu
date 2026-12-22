@@ -13,7 +13,7 @@ No, only for an online AI. A model on your own computer works without the intern
 English and German. A new installation starts in English. To change it, open the settings at the bottom left, then **Appearance › Language**. If your app is still in German, the way is **Darstellung › Sprache › English**. Found a text that sounds odd? Please [tell us](https://github.com/Sec0ndLine/Studymanabu/issues).
 
 **Can I use it on Windows?**
-You can build an installer yourself, but nobody has tested it on a real Windows computer yet. If you try it, we would love to hear how it went.
+Yes, on Windows 10 and 11. Download `Studymanabu-…-Windows-Installer.exe` and double-click it. It is not signed, so Windows shows a warning: choose **More info**, then **Run anyway**.
 
 **Is there a version for Mac or for phones?**
 No. A phone app is planned, without a date.

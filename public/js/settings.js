@@ -9,11 +9,24 @@ import { h, toast, modal, confirmBox } from './ui.js';
 import * as ST from './stats.js';
 import { t, lang, loc, pick, tn } from './i18n.js';
 import * as ACH from './erfolge.js';
+import * as F from './farben.js';
 import { LERN, PAUSE, wahl } from './pause.js';
 import { pauseOn, pauseFest, pauseNeu } from './pauseHelper.js';
 
 // Neuigkeiten je Version (neueste zuerst). Bei jedem Update hier ergänzen.
 export const CHANGELOG = [
+  { v: '1.10.0', date: '22.12.2026', items: [
+    'Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu',
+    'Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei',
+    'Canvas steht jetzt oben in der Leiste neben Karteikarten und zeigt deine Flächen als kleine Bilder',
+    'Rechtsklick auf „Karteikarten“ legt sofort eine Karte oder einen Stapel an',
+    'Canvas: Rechtsklick in einen Bereich, und dein Mini saugt ihn auf',
+    'Canvas: Schwebt ein goldenes Ausrufezeichen über einem Mini, hat es einen Auftrag für dich',
+    'Minis strecken sich, tanzen, singen, grüßen einander und lassen sich streicheln. Wirf ihnen einen Ball zu',
+    'Minis schickst du mit einem Klick nach Hause oder ziehst sie einfach zur Tür',
+    'Üben: Die Sammelkarte neben den Karteikarten ist weg. EP erscheinen kurz, und bei einem neuen Level feiert dein Mini',
+    'Windows: Das Installationsprogramm heißt jetzt auch so und hat ein eigenes Bild',
+  ] },
   { v: '1.9.0', date: '22.12.2026', items: [
     'Privates geht auf keinem Weg mehr an eine KI, und die App sagt dir, warum',
     'Ordner, Stapel und Canvas lassen sich als privat markieren',
@@ -241,19 +254,19 @@ const SECTIONS = [
   { id: 'learn', label: 'Lernen', sub: 'Tagesziel, Serie, Warteschlange' },
   { id: 'ai', label: 'KI', sub: 'Anbieter, Modell, Schlüssel' },
   { id: 'board', label: 'Canvas', sub: 'Mausrad, Raster, Stift' },
-  { id: 'look', label: 'Darstellung', sub: 'Farbschema und Akzentfarbe' },
+  { id: 'look', label: 'Darstellung', sub: 'Hell oder dunkel, eigene Farben' },
   { id: 'data', label: 'Daten', sub: 'Speicherort, Sicherungen, Export' },
   { id: 'about', label: 'Über Studymanabu', sub: 'Version und Neuigkeiten' },
 ];
 const ALIAS = { plan: 'plan', ai: 'ai', learn: 'learn', board: 'board', look: 'look', data: 'data', about: 'about' };
 
 // ---------- Bausteine ----------
-function toggle(on, set, label) {
+export function toggle(on, set, label) {
   const b = h('button', { class: 'set-switch', role: 'switch', 'aria-checked': String(!!on), 'aria-label': label });
   b.onclick = () => { on = !on; b.setAttribute('aria-checked', String(on)); set(on); };
   return b;
 }
-function segmented(options, value, set, label) {
+export function segmented(options, value, set, label) {
   const wrap = h('div', { class: 'set-seg', role: 'radiogroup', 'aria-label': label });
   const paint = () => wrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === value)));
   for (const [v, l] of options) wrap.append(h('button', { role: 'radio', dataset: { v }, onclick: () => { value = v; paint(); set(v); } }, l));
@@ -326,20 +339,26 @@ function minutesControl(value, { min, max }, set, label) {
   paint();
   return h('div', { class: 'set-hour' }, range, step);
 }
-function themeCards(set) {
+export function themeCards(set) {
   const cur = S.settings.theme || 'system';
   const wrap = h('div', { class: 'set-tiles', role: 'radiogroup', 'aria-label': t('Farbschema') });
-  const mini = () => h('div', { class: 'set-mini' }, h('div', { class: 'm-side' }, h('i'), h('i'), h('i')), h('div', { class: 'm-main' }, h('b'), h('i'), h('i'), h('span')));
+  const mini = (dark) => h('div', { class: 'set-mini', dataset: { dark: dark ? '1' : '' } }, h('div', { class: 'm-side' }, h('i'), h('i'), h('i')), h('div', { class: 'm-main' }, h('b'), h('i'), h('i'), h('span')));
+  const half = () => { const el = mini(true); el.classList.add('dark-half'); return el; };
+  // Die Bilder zeigen die Farben, die du gewählt hast.
+  const paint = () => { for (const el of wrap.querySelectorAll('.set-mini')) { el.removeAttribute('style'); for (const [k, x] of Object.entries(coloursFor(!!el.dataset.dark))) el.style.setProperty(k, x); } };
+  const again = () => { if (wrap.isConnected) paint(); else document.removeEventListener('colours', again); };
+  document.addEventListener('colours', again);
   for (const [v, l] of [['system', t('Wie das System')], ['light', t('Hell')], ['dark', t('Dunkel')]]) {
     const tile = h('button', { class: 'set-tile theme-' + v, role: 'radio', 'aria-checked': String(v === cur) },
-      h('div', { class: 'set-tile-pic' }, mini(), v === 'system' ? h('div', { class: 'set-mini dark-half' }, h('div', { class: 'm-side' }, h('i'), h('i'), h('i')), h('div', { class: 'm-main' }, h('b'), h('i'), h('i'), h('span'))) : null),
+      h('div', { class: 'set-tile-pic' }, mini(v === 'dark'), v === 'system' ? half() : null),
       h('span', { class: 'set-tile-label' }, l));
     tile.onclick = () => { wrap.querySelectorAll('.set-tile').forEach((t) => t.setAttribute('aria-checked', String(t === tile))); set(v); };
     wrap.append(tile);
   }
+  paint();
   return wrap;
 }
-function gridCards(set) {
+export function gridCards(set) {
   const cur = S.settings.grid || 'dots';
   const wrap = h('div', { class: 'set-tiles', role: 'radiogroup', 'aria-label': t('Canvas-Hintergrund') });
   for (const [v, l] of [['dots', t('Punkte')], ['lines', t('Linien')], ['none', t('Ohne')]]) {
@@ -383,7 +402,7 @@ export async function openSettings(tab, deps) {
     back.classList.add('closing');
     setTimeout(() => back.remove(), 160);
     document.removeEventListener('keydown', onKey, true);
-    if (ctx.dirty.has('nav')) deps.updateNav();
+    if (ctx.dirty.has('nav') || ctx.dirty.has('side')) deps.updateNav();
     if (ctx.dirty.has('route')) deps.route();
   };
   const onKey = (e) => {
@@ -394,6 +413,7 @@ export async function openSettings(tab, deps) {
   };
   document.addEventListener('keydown', onKey, true);
   // Sprache gewechselt: Fenster schließen und in der neuen Sprache neu öffnen
+  ctx.close = close;
   ctx.reopen = (tab) => { close(); setTimeout(() => openSettings(tab, deps), 170); };
 
   const sheet = h('div', { class: 'set-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Einstellungen') },
@@ -464,7 +484,7 @@ export async function openSettings(tab, deps) {
 
 async function buildRows(ctx, put, flash, rerender) {
   const st = S.settings;
-  const { deps } = ctx;
+  const { deps } = ctx, startIntro = () => { ctx.close(); setTimeout(deps.intro, 170); };
   const rows = [];
   const add = (r) => rows.push(r);
 
@@ -575,6 +595,12 @@ async function buildRows(ctx, put, flash, rerender) {
   add({ sec: 'board', group: 'Bedienung', title: 'Mausrad', keys: 'scroll zoom trackpad verschieben mouse wheel pan',
     hint: 'Bei „Automatisch“ zoomt das Mausrad, und das Trackpad verschiebt die Ansicht. Bei „Verschiebt“ zoomst du mit Strg und Mausrad.',
     ctl: () => segmented([['auto', t('Automatisch')], ['zoom', t('Zoomt')], ['pan', t('Verschiebt')]], st.wheel || 'auto', (v) => put('wheel', v, 'route'), t('Mausrad')) });
+  add({ sec: 'board', group: 'Bedienung', title: 'Werkzeugleiste', keys: 'leiste unten oben links rechts toolbar dock bottom top left right',
+    hint: 'Du kannst sie auf dem Canvas auch an ihrem Griff verschieben.',
+    ctl: () => segmented([['bottom', t('Unten')], ['top', t('Oben')], ['left', t('Links')], ['right', t('Rechts')]], st.toolbarDock || 'bottom', (v) => put('toolbarDock', v, 'route'), t('Werkzeugleiste')) });
+  add({ sec: 'board', group: 'Bedienung', title: 'Übersichtskarte', keys: 'minimap karte übersicht overview map',
+    hint: 'Zeigt klein, wo du gerade bist.',
+    ctl: () => toggle(st.minimap !== false, (on) => put('minimap', on, 'route'), t('Übersichtskarte')) });
   add({ sec: 'board', group: 'Bedienung', title: 'Stiftmodus', keys: 'stift finger touch zeichnen tablet pen stylus draw',
     hint: 'Mit dem Finger verschiebst du nur die Ansicht, gezeichnet wird mit dem Stift. Der Modus schaltet sich von selbst ein, sobald du einen Stift benutzt.',
     ctl: () => toggle(!!st.penSeen, (on) => put('penSeen', on, 'route'), t('Stiftmodus')) });
@@ -587,6 +613,9 @@ async function buildRows(ctx, put, flash, rerender) {
   add({ sec: 'board', group: 'Mini-Begleiter', title: 'Von selbst reden', keys: 'mini geist sprechblase ruhe stumm talk quiet',
     hint: 'Meldet sich etwa alle zwei Minuten, aber nie beim Schreiben und nie von seinem Platz aus.',
     ctl: () => toggle(st.miniPetTalk !== false, (on) => put('miniPetTalk', on, 'route'), t('Von selbst reden')) });
+  add({ sec: 'board', group: 'Mini-Begleiter', title: 'Aufträge zeigen', keys: 'mini auftrag quest ausrufezeichen fällig exclamation mark due',
+    hint: 'Ein goldenes Ausrufezeichen schwebt über einem Mini, wenn Karten fällig sind oder es dich etwas fragen möchte.',
+    ctl: () => toggle(st.miniQuest !== false, (on) => put('miniQuest', on, 'route'), t('Aufträge zeigen')) });
   add({ sec: 'board', group: 'Mini-Begleiter', title: 'Lokale KI nutzen', keys: 'mini geist ki ollama lm studio lokal ai',
     hint: 'Nur eine KI auf diesem Rechner, nie ein Dienst im Internet. Private Notizen bleiben außen vor.',
     ctl: () => toggle(st.miniPetAI !== false, (on) => put('miniPetAI', on, 'route'), t('Lokale KI nutzen')) });
@@ -600,9 +629,12 @@ async function buildRows(ctx, put, flash, rerender) {
   add({ sec: 'look', group: 'Farbschema', title: 'Farbschema', keys: 'dunkel hell dark light theme nacht colour color scheme night', wide: true,
     hint: 'Wird sofort übernommen.',
     ctl: () => themeCards((v) => { put('theme', v, 'route'); deps.applyTheme(); }) });
-  add({ sec: 'look', group: 'Akzentfarbe', title: 'Akzentfarbe', keys: 'farbe akzent grün blau rot lila ocker accent colour color green blue red purple ochre',
-    hint: 'Färbt Knöpfe, Auswahl und Hervorhebungen. Passt sich dem hellen und dunklen Farbschema an.', wide: true,
-    ctl: () => accentPicker((v) => { put('accent', v); applyAccent(); ACH.sawAccent(v); }) });
+  add({ sec: 'look', group: 'Farben', title: 'Farben der App', keys: 'farbe akzent komplementär theme eigene grün blau rot lila ocker accent complementary colour color green blue red purple ochre own custom', wide: true,
+    hint: 'Die Hauptfarbe färbt die ganze App: Flächen, Linien, Schrift und Knöpfe. Lesbar bleibt es in Hell und Dunkel.',
+    ctl: () => colourPicker((k, v) => put(k, v, 'route')) });
+  add({ sec: 'look', group: 'Aufbau', title: 'Die App beginnt mit', keys: 'startseite start heute canvas karteikarten home page',
+    hint: 'Diese Seite siehst du nach dem Öffnen.',
+    ctl: () => segmented([['home', t('Heute')], ['boards', t('Canvas')], ['cards', t('Karteikarten')]], st.startPage || 'home', (v) => put('startPage', v, 'side'), t('Die App beginnt mit')) });
   add({ sec: 'look', group: 'Sprache', title: 'Sprache', keys: 'sprache deutsch englisch language english german',
     hint: 'Gilt für die ganze App. Deine Notizen und Karten bleiben, wie du sie geschrieben hast.',
     ctl: () => segmented([['de', 'Deutsch'], ['en', 'English']], lang(), (v) => {
@@ -685,6 +717,9 @@ async function buildRows(ctx, put, flash, rerender) {
       h('img', { src: '/icon.svg', alt: '', width: 72, height: 72, class: 'set-about-icon', onclick: (e) => { ACH.iconClick(); e.currentTarget.animate([{ transform: 'scale(.9) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.6,.4,1)' }); } }),
       h('div', {}, h('h3', {}, 'Studymanabu'), h('p', {}, t('Notizen, Canvas und Karteikarten. Alles lokal auf deinem Rechner.'))),
       h('span', { class: 'set-version' }, t('Version {v}', { v: S.meta.version || '?' }))),
+    h('div', { class: 'set-support' },
+      h('div', {}, h('b', {}, t('Einführung')), h('p', {}, t('Die App einrichten und die wichtigsten Handgriffe ausprobieren. Deine Daten bleiben, wie sie sind.'))),
+      h('button', { class: 'set-btn', onclick: startIntro }, t('Einführung starten'))),
     canSupport() ? h('div', { class: 'set-support' },
       h('div', {}, h('b', {}, t('Studymanabu unterstützen')), h('p', {}, t('Studymanabu ist kostenlos, und das bleibt so. Wenn es dir beim Lernen hilft, freue ich mich über eine kleine Spende.'))),
       h('button', { class: 'set-btn primary', onclick: () => openOutside(SUPPORT_URL) }, t('Spende an den Entwickler'))) : null,
@@ -694,6 +729,7 @@ async function buildRows(ctx, put, flash, rerender) {
       h('ul', {}, e.items.map((x) => h('li', {}, t(x)))))))) });
   if (canSupport()) add({ sec: 'about', title: 'Studymanabu unterstützen', keys: 'spende spenden unterstützen kaffee entwickler donate donation support', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: () => openOutside(SUPPORT_URL) }, t('Öffnen')), hidden: true });
   add({ sec: 'about', title: 'Geheime Erfolge', keys: 'erfolge erfolg geheim trophäe abzeichen achievements secret trophy badge', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: () => document.querySelector('.set-nav-item[data-s="about"]')?.click() }, t('Öffnen')), hidden: true });
+  add({ sec: 'about', title: 'Einführung', keys: 'tutorial hilfe rundgang einrichten anleitung introduction tour help setup', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: startIntro }, t('Öffnen')), hidden: true });
   add({ sec: 'about', title: 'Version', keys: 'version update neu changelog neuigkeiten whats new news release', hint: 'Studymanabu ' + (S.meta.version || '?'), ctl: () => '', hidden: true });
 
   // Zeilen mit hidden: true tauchen nur in Suchergebnissen auf
@@ -710,31 +746,59 @@ export const ACCENTS = {
   pflaume: ['Pflaume', '#6B3A7A', '#EBDDF0', '#D7B2E6', '#33213B'],
   schiefer: ['Schiefer', '#3E4C59', '#E1E6EA', '#B9C7D3', '#232B33'],
 };
-const ACCENT_VARS = ['--accent', '--accent-2', '--action', '--action-hover', '--action-ink', '--accent-ink', '--sel', '--hero', '--cloze'];
-export function applyAccent() {
-  const root = document.documentElement;
-  for (const v of ACCENT_VARS) root.style.removeProperty(v);
-  const a = ACCENTS[S.settings.accent];
-  if (!a || S.settings.accent === 'wein') return;
-  const t = S.settings.theme || 'system';
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const [, l1, l2, d1, d2] = a;
-  const acc = dark ? d1 : l1, soft = dark ? d2 : l2;
-  const set = (k, v) => root.style.setProperty(k, v);
-  set('--accent', acc); set('--accent-2', soft); set('--sel', acc); set('--hero', soft); set('--cloze', soft);
-  set('--action', acc); set('--action-hover', `color-mix(in oklab, ${acc} 82%, ${dark ? 'white' : 'black'})`);
-  set('--action-ink', dark ? '#16110f' : '#ffffff'); set('--accent-ink', dark ? '#16110f' : '#ffffff');
+/** Die gewählte Hauptfarbe und ihr Partner. x überschreibt einzelne Einstellungen, etwa solange man im Farbfeld zieht. */
+export function chosenColours(x = {}) {
+  const s = { accent: S.settings.accent, main: S.settings.accentMain, comp: S.settings.accentComp, strength: S.settings.accentStrength, ...x };
+  const own = s.accent === 'eigen' && F.isHex(s.main), key = own ? 'eigen' : ACCENTS[s.accent] ? s.accent : 'wein', main = own ? s.main : ACCENTS[key][1];
+  const choice = s.comp === 'none' || F.isHex(s.comp) || F.HARMONY[s.comp] ? s.comp : 'auto', strength = F.STRENGTH[s.strength] ? s.strength : 'mittel';
+  return { key, main, choice, strength, comp: choice === 'none' ? null : F.partner(main, choice) };
 }
-function accentPicker(set) {
-  const cur = ACCENTS[S.settings.accent] ? S.settings.accent : 'wein';
-  const wrap = h('div', { class: 'set-swatches', role: 'radiogroup', 'aria-label': t('Akzentfarbe') });
-  for (const [k, [name, l1, , d1]] of Object.entries(ACCENTS)) {
-    const b = h('button', { class: 'set-swatch', role: 'radio', 'aria-checked': String(k === cur), title: t(name), style: { '--c1': l1, '--c2': d1 } },
-      h('span', { class: 'chip' }), h('small', {}, t(name)));
-    b.onclick = () => { wrap.querySelectorAll('.set-swatch').forEach((x) => x.setAttribute('aria-checked', String(x === b))); set(k); };
-    wrap.append(b);
+/** Alle Farbwerte für hell oder dunkel. Weinrot in mittlerer Stärke ist das Grundkleid aus craft.css und klar.css. */
+export function coloursFor(dark, x) {
+  const c = chosenColours(x);
+  if (c.key !== 'wein' || c.strength !== 'mittel') return F.palette({ ...c, dark });
+  return c.comp ? F.partnerVars(c.comp, dark ? '#302329' : '#f0ede6', dark) : {};
+}
+const isDark = () => { const t = S.settings.theme || 'system'; return t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); };
+let painted = [];
+export function applyAccent(x) {
+  const root = document.documentElement, vars = coloursFor(isDark(), x);
+  for (const v of painted) if (!(v in vars)) root.style.removeProperty(v);
+  painted = Object.keys(vars);
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+}
+
+/** Ein eigenes Farbfeld als runder Knopf. live: beim Ziehen, done: wenn die Farbe feststeht. */
+function colourField(value, on, label, live, done) {
+  const input = h('input', { type: 'color', value, 'aria-label': label }), el = h('label', { class: 'set-swatch own' + (on ? ' on' : ''), title: label, style: { '--c1': value, '--c2': value } }, h('span', { class: 'chip' }, input), h('small', {}, label));
+  input.addEventListener('input', () => { el.style.setProperty('--c1', input.value); el.style.setProperty('--c2', input.value); live(input.value); });
+  input.addEventListener('change', () => done(input.value));
+  return el;
+}
+/** Hauptfarbe, Partnerfarbe und Stärke. Jede Wahl gilt sofort in der ganzen App. */
+export function colourPicker(put) {
+  const box = h('div', { class: 'set-colours' });
+  const set = (key, val) => { put(key, val); applyAccent(); draw(); document.dispatchEvent(new Event('colours')); };
+  const swatch = (on, label, c1, c2, run) => h('button', { type: 'button', class: 'set-swatch', role: 'radio', 'aria-checked': String(on), title: label, style: { '--c1': c1, '--c2': c2 }, onclick: run }, h('span', { class: 'chip' }), h('small', {}, label));
+  const group = (label, ...kids) => h('div', { class: 'set-swatches', role: 'radiogroup', 'aria-label': label }, ...kids);
+  function draw() {
+    const c = chosenColours(), had = document.activeElement?.closest?.('.set-colours') === box ? [...box.querySelectorAll('button, input')].indexOf(document.activeElement) : -1;
+    const partners = { auto: t('Gegenüber'), links: t('Daneben links'), rechts: t('Daneben rechts'), drei: t('Dreiklang 1'), vier: t('Dreiklang 2') };
+    box.replaceChildren(
+      h('h4', {}, t('Hauptfarbe')),
+      group(t('Hauptfarbe'), ...Object.entries(ACCENTS).map(([k, [name, l1, , d1]]) => swatch(c.key === k, t(name), l1, d1, () => { set('accent', k); ACH.sawAccent(k); })),
+        colourField(c.main, c.key === 'eigen', t('Eigene'), (v) => applyAccent({ accent: 'eigen', main: v }), (v) => { put('accentMain', v); set('accent', 'eigen'); })),
+      h('h4', {}, t('Komplementärfarbe')),
+      h('p', {}, t('Sie hebt hervor, was neben der Hauptfarbe auffallen soll: Fälliges, Fortschritt, Schalter und die Auswahl auf dem Canvas.')),
+      group(t('Komplementärfarbe'), ...Object.entries(partners).map(([k, name]) => { const p = F.partner(c.main, k); return swatch(c.choice === k, name, c.main, p, () => set('accentComp', k)); }),
+        colourField(c.comp || F.partner(c.main), F.isHex(c.choice), t('Eigene'), (v) => applyAccent({ comp: v }), (v) => set('accentComp', v)),
+        swatch(c.choice === 'none', t('Keine'), 'var(--fill-2)', 'var(--fill-2)', () => set('accentComp', 'none'))),
+      h('h4', {}, t('Wie stark die Farbe die Flächen färbt')),
+      segmented([['zart', t('Zart')], ['mittel', t('Mittel')], ['kraeftig', t('Kräftig')]], c.strength, (v) => set('accentStrength', v), t('Wie stark die Farbe die Flächen färbt')));
+    if (had >= 0) box.querySelectorAll('button, input')[had]?.focus({ preventScroll: true });
   }
-  return wrap;
+  draw();
+  return box;
 }
 
 // ---------- Lern-Profil ----------

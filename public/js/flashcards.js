@@ -108,6 +108,11 @@ export function mountFlashcards(view, tab, app) {
   for (const [k, label] of Object.entries(TABS).map(([k, de]) => [k, _t(de)])) {
     tabs.append(h('a', { class: 'fch-tab' + (k === tab ? ' on' : ''), role: 'tab', href: k === 'home' ? '#/cards' : `#/cards/${k}`, 'aria-selected': k === tab ? 'true' : 'false' }, label));
   }
+  view.oncontextmenu = (e) => { // auf freier Fläche: gleich etwas anlegen
+    if (e.defaultPrevented || !view.querySelector('.fch-body') || e.target.closest('input, textarea, select, a, .modal')) return;
+    e.preventDefault();
+    menu(e.clientX, e.clientY, [{ label: _t('Neue Karteikarte'), run: () => cardDialog({ deckId: KB.isDeck(S.nodes.get(state.deck)) ? state.deck : undefined, after: () => app.refresh() }) }, { label: _t('Neuer Stapel'), run: () => deckDialog(null, () => app.refresh()) }, '-', { label: _t('Jetzt üben'), run: () => app.review(null) }]);
+  };
   const body = h('div', { class: 'fch-body' });
   const heading = h('header', { class: 'study-heading' },
     h('h1', {}, _t('Karteikarten')),

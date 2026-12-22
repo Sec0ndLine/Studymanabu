@@ -1,0 +1,70 @@
+/* Minis lebendiger: EP-Anzeige und Levelaufstieg beim Üben, Aufträge und Spiele auf dem Canvas. Dazu die Seite „Canvas“. */
+
+/* ---------- Üben: EP kommen und gehen ---------- */
+.epPop { position: fixed; z-index: 30; width: 176px; box-sizing: border-box; padding: 9px 13px 10px; border-radius: 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-lg); pointer-events: none; }
+.epPop > b { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.epPop.gone { opacity: 0; translate: 0 -8px; transition: opacity .22s, translate .22s; }
+
+.lvUp { position: fixed; z-index: 31; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 50% 46%, #1c1420d9, #1c1420a8 60%, #1c142080); }
+.lvUp.gone { opacity: 0; transition: opacity .3s; }
+.lvStage { position: relative; display: grid; justify-items: center; }
+.lvArt { position: relative; z-index: 2; filter: drop-shadow(0 6px 5px #0007); }
+.lvArt canvas { display: block; width: 192px; height: 192px; image-rendering: pixelated; }
+.lvText { position: relative; z-index: 2; display: grid; justify-items: center; gap: 2px; margin-top: 2px; color: #fff6dd; text-shadow: 0 2px 8px #000a; }
+.lvText small { font: 700 13px/1.4 var(--mono); letter-spacing: .1em; color: #f7d8a1; }
+.lvText b { font-size: 46px; line-height: 1.05; font-weight: 800; }
+.lvText span { font-size: 15px; }
+.lvRays { position: absolute; left: 50%; top: 96px; width: 560px; height: 560px; margin: -280px; border-radius: 50%; background: repeating-conic-gradient(#f7d8a13d 0 11deg, transparent 11deg 30deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%); mask: radial-gradient(circle, #000 12%, transparent 66%); }
+.lvWave { position: absolute; left: 50%; top: 96px; width: 170px; height: 170px; margin: -85px; box-sizing: border-box; border-radius: 50%; border: 5px solid #f7d8a1; opacity: 0; }
+.lvSpark { position: absolute; left: 50%; top: 96px; width: 8px; height: 8px; margin: -4px; background: #f7d8a1; opacity: 0; }
+.lvSpark:nth-of-type(3n) { background: var(--comp, #8fd1ae); } .lvSpark:nth-of-type(3n+1) { background: #fff6dd; width: 6px; height: 6px; }
+
+/* ---------- Seite „Canvas“ ---------- */
+.boardTiles { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 18px; }
+.boardTile { width: 100%; display: grid; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.boardTile b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 7px; }
+.boardTile small { font-size: 12.5px; color: var(--ink-3); }
+.boardPic { display: grid; place-items: center; aspect-ratio: 300 / 168; border: 1px solid var(--line); border-radius: 14px; background: var(--board); color: var(--ink-3); overflow: hidden; transition: border-color .15s, translate .15s; }
+.boardPic canvas { width: 100%; height: 100%; }
+.boardTile:hover .boardPic { border-color: var(--ic-board); translate: 0 -2px; }
+.boardTile.new .boardPic { border-style: dashed; border-width: 1.5px; background: none; }
+.boardTile.new:hover { color: var(--ic-board); } .boardTile.new:hover .boardPic { color: inherit; }
+
+/* ---------- Mini nach Hause ---------- */
+.board .homeDoor { position: absolute; z-index: 2; left: 50%; bottom: 82px; display: flex; align-items: center; gap: 9px; padding: 11px 20px 11px 16px; border: 2px dashed var(--accent); border-radius: 16px; background: var(--panel); color: var(--accent); font-size: 14px; font-weight: 650; pointer-events: none; transform: translateX(-50%); box-shadow: var(--shadow-lg); }
+.board[data-dock="left"] .homeDoor, .board[data-dock="right"] .homeDoor, .board[data-dock="top"] .homeDoor { bottom: 24px; }
+.board .homeDoor.on { border-style: solid; background: var(--accent); color: var(--accent-ink); }
+.board .peekActs .peekHome { background: none; border-color: transparent; color: var(--ink-2); }
+.board .peekActs .peekHome:hover { background: var(--fill); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .epPop { animation: m-rise var(--m-base) var(--e-settle); }
+  .lvUp { animation: m-fade .2s ease-out; }
+  .lvArt { animation: lvPop .5s var(--e-settle); }
+  .lvText { animation: lvText .5s .3s var(--e-settle) backwards; }
+  .lvRays { animation: lvTurn 9s linear infinite, m-fade .5s ease-out; }
+  .lvWave { animation: lvWave .9s .3s ease-out; } .lvWave.b { animation-delay: .52s; }
+  .lvSpark { animation: lvSpark var(--w) .36s cubic-bezier(.1, .7, .3, 1); }
+  .board .homeDoor { animation: m-drop var(--m-base) var(--e-out); }
+}
+@keyframes lvPop { from { scale: .2; opacity: 0; } }
+@keyframes lvText { from { scale: 1.7; opacity: 0; } }
+@keyframes lvTurn { to { rotate: 1turn; } }
+@keyframes lvWave { 0% { scale: .5; opacity: .9; } 100% { scale: 3.2; opacity: 0; } }
+@keyframes lvSpark { 0% { translate: 0 0; opacity: 1; } 70% { opacity: 1; } 100% { translate: var(--x) var(--y); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .epPop.gone, .lvUp.gone, .boardPic { transition: none; } }
+
+/* ---------- Aufträge, kleine Zeichen und der Ball ---------- */
+.board .questMark { position: absolute; left: 50%; top: -34px; width: 24px; height: 48px; margin-left: -12px; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 5px #ffc92899); }
+.board .questMark[hidden] { display: none; }
+.board .questMark svg { display: block; }
+.board .miniPet:is(.busy, .carried, .taken, .coming) .questMark { display: none; }
+.board .miniPet.speaking .questMark { opacity: 0; pointer-events: none; }
+.board .emote { position: absolute; left: 50%; top: -10px; margin-left: -14px; pointer-events: none; }
+.board .emote svg { display: block; }
+.board .miniBall { position: absolute; left: 0; top: 0; z-index: 3; width: 30px; height: 30px; cursor: grab; touch-action: none; }
+.board .miniBall.held { cursor: grabbing; }
+.board .miniBall svg { position: relative; z-index: 1; display: block; }
+.board .miniBall::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: -3px; height: 6px; border-radius: 50%; background: #1a101433; }
+@media (prefers-reduced-motion: no-preference) { .board .questMark svg { animation: questFloat 1.5s ease-in-out infinite alternate; } }
+@keyframes questFloat { from { translate: 0 3px; } to { translate: 0 -5px; } }

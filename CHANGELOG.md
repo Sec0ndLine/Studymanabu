@@ -2,6 +2,19 @@
 
 Dieselbe Liste zeigt die App unter „Was ist neu“.
 
+## 1.10.0 (22.12.2026)
+
+- Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu
+- Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei
+- Canvas steht jetzt oben in der Leiste neben Karteikarten und zeigt deine Flächen als kleine Bilder
+- Rechtsklick auf „Karteikarten“ legt sofort eine Karte oder einen Stapel an
+- Canvas: Rechtsklick in einen Bereich, und dein Mini saugt ihn auf
+- Canvas: Schwebt ein goldenes Ausrufezeichen über einem Mini, hat es einen Auftrag für dich
+- Minis strecken sich, tanzen, singen, grüßen einander und lassen sich streicheln. Wirf ihnen einen Ball zu
+- Minis schickst du mit einem Klick nach Hause oder ziehst sie einfach zur Tür
+- Üben: Die Sammelkarte neben den Karteikarten ist weg. EP erscheinen kurz, und bei einem neuen Level feiert dein Mini
+- Windows: Das Installationsprogramm heißt jetzt auch so und hat ein eigenes Bild
+
 ## 1.9.0 (22.12.2026)
 
 - Privates geht auf keinem Weg mehr an eine KI, und die App sagt dir, warum

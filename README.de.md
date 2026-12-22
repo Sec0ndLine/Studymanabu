@@ -137,15 +137,15 @@ Fertige Dateien erscheinen unter [Releases](https://github.com/Sec0ndLine/Studym
 
 | System | Datei | So geht es |
 |---|---|---|
+| **Windows 10 und 11** | `Studymanabu-…-Windows-Installer.exe` | doppelklicken und den Schritten folgen |
 | Debian, Ubuntu, Mint | `Studymanabu_…_amd64.deb` | `sudo apt install ./Studymanabu_…_amd64.deb` |
 | Andere Linux-Systeme | `Studymanabu_…_amd64.AppImage` | ausführbar machen und starten |
-| Windows 10 und 11 | keine fertige Datei | [selbst bauen](#selbst-bauen), nur zum Ausprobieren |
 
 > [!NOTE]
 > Die App startet auf Englisch. Auf Deutsch stellst du sie gleich im ersten Fenster um oder später unter **Settings › Appearance › Language › Deutsch**.
 
 > [!WARNING]
-> Das Installationsprogramm für Windows ist nicht signiert und wurde nie auf einem echten Windows-Rechner geprüft. Windows warnt davor. Nimm es bitte nicht für die einzige Fassung wichtiger Notizen.
+> Das Installationsprogramm für Windows ist nicht signiert, deshalb warnt Windows davor: Klick auf **Weitere Informationen**, dann auf **Trotzdem ausführen**. Die Windows-Fassung ist noch jung. Heb bitte eine Sicherung wichtiger Notizen auf.
 
 ## Deine Daten
 
@@ -162,7 +162,7 @@ Du brauchst Linux mit Docker. Der erste Bau lädt viel herunter und dauert eine 
 
 ```sh
 app/bau/bauen.sh linux      # .deb, AppImage und die einzelne Programmdatei
-app/bau/bauen.sh windows    # Installationsprogramm für Windows (nicht signiert, ungeprüft)
+app/bau/bauen.sh windows    # Installationsprogramm für Windows (nicht signiert)
 ```
 
 Das Ergebnis liegt in `app/fertig/`.
@@ -186,7 +186,7 @@ Das sind Pläne ohne Termin:
 - [ ] PDFs lesen und markieren
 - [ ] Abgleich zwischen Geräten
 - [ ] Eine App fürs Telefon
-- [ ] Eine geprüfte und signierte Fassung für Windows
+- [ ] Eine signierte Fassung für Windows
 
 Was sich bisher geändert hat, steht in der [Änderungsliste](CHANGELOG.md).
 
