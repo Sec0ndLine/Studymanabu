@@ -113,7 +113,9 @@ export function companion(root, board) {
   }
 
   // ---------- where to go (screen points; feet) ----------
-  const bars = () => [...root.querySelectorAll('.minimap, .zoombar, .navpanel')].filter((b) => !b.hidden).map((b) => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }));
+  const findBars = () => [...root.querySelectorAll('.minimap, .zoombar, .navpanel')].filter((b) => !b.hidden).map((b) => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }));
+  let seenBars = [], barsAt = -1e9; // asked in every picture and for every note: looking them up each time forces a layout
+  const bars = () => { const now = performance.now(); if (now - barsAt > 200) { barsAt = now; seenBars = findBars(); } return seenBars; };
   const inside = ([x, y], { W, H }) => [clamp(x, 52, Math.max(52, W - 52)), clamp(y, 96, Math.max(96, H - 92))];
   const free = ([x, y]) => !bars().some((b) => x + 40 > b.x && x - 40 < b.x + b.w && y > b.y && y - SIZE < b.y + b.h);
   function target(v) {
