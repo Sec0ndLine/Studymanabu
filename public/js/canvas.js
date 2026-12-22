@@ -409,7 +409,8 @@ export function mountBoard(view, boardId, app) {
     drawBackground(vis);
     syncDom(vis);
     drawForeground(vis);
-    zoomLabel.textContent = C.zoomLabel(cam.z);
+    const zoom = C.zoomLabel(cam.z);
+    if (zoomLabel.textContent !== zoom) zoomLabel.textContent = zoom; // writing the same text again costs a layout of the page
     hint.hidden = boardItems().length > 0 || tool !== 'select' || !!training;
     masks.draw(training ? [] : vis, tool === 'cover');
     if (training) practice.draw();
