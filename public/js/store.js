@@ -273,10 +273,16 @@ function enqueue(ops) {
   saveTimer = setTimeout(flush, 250);
 }
 
+/** Only the last state of each record: dragging many items leaves one change per item for every movement of the mouse. */
+function latest(ops) {
+  const last = new Map();
+  for (const op of ops) { const key = op.t === 'r' ? op : op.t + ':' + (op.id ?? op.k); last.delete(key); last.set(key, op); }
+  return [...last.values()];
+}
 export async function flush() {
   if (saving || halted || !pending.length) return;
   saving = true;
-  const batch = pending;
+  const batch = latest(pending);
   pending = [];
   try {
     const res = await api('/api/ops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: batch }) });
