@@ -1,0 +1,67 @@
+# Builds the unsigned Windows installer and checks on a Windows machine that the app installs and starts.
+name: Windows
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['app/**', 'public/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: app/bau/bauen.sh windows
+      - name: Exactly one installer
+        run: test "$(ls app/fertig/*-setup.exe | wc -l)" -eq 1
+      - name: Checksum
+        working-directory: app/fertig
+        run: sha256sum -- *-setup.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-files
+          path: app/fertig/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  start:
+    name: Install and start on Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: windows-files, path: setup }
+      - name: Install silently, start, look for the window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem setup -Filter *-setup.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Installer ended with $($p.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA 'Studymanabu\studymanabu.exe'
+          if (-not (Test-Path $exe)) { throw "Not installed: $exe" }
+          Get-ChildItem (Split-Path $exe) | Format-Table Name, Length
+          $app = Start-Process $exe -PassThru
+          $title = ''
+          foreach ($i in 1..30) {
+            Start-Sleep 2
+            $app.Refresh()
+            if ($app.HasExited) { throw "The app ended with $($app.ExitCode)" }
+            $title = $app.MainWindowTitle
+            if ($title) { break }
+          }
+          if (-not $title) { throw 'No window after 60 seconds' }
+          Start-Sleep 10
+          $app.Refresh()
+          if ($app.HasExited) { throw "The app ended with $($app.ExitCode)" }
+          Write-Host "Window: $title"
+          Write-Host "WebView2 processes: $(@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)"
+          Get-ChildItem (Join-Path $env:APPDATA 'studycraft') | Format-Table Name, Length
+          Stop-Process -Id $app.Id
