@@ -1,0 +1,43 @@
+/* Geheime Erfolge (erfolge.js): goldene Meldung und Sammlung in „Über Studymanabu“ */
+.ach-toast { position: fixed; top: 22px; left: 50%; z-index: 90; display: flex; align-items: center; gap: 14px; min-width: min(380px, calc(100vw - 32px)); max-width: calc(100vw - 32px);
+  padding: 14px 20px 14px 14px; border-radius: 18px; color: #fff6e0; isolation: isolate;
+  background: radial-gradient(120% 140% at 0% 0%, #4a2a1a, #23150f 70%); box-shadow: 0 0 0 1px #f6d77b66 inset, 0 18px 50px -14px rgba(0, 0, 0, .7), 0 0 40px -6px rgba(242, 201, 76, .55);
+  transform: translate(-50%, -140%) scale(.92); opacity: 0; transition: transform .55s cubic-bezier(.2, 1.4, .4, 1), opacity .3s; }
+.ach-toast::before { content: ''; position: absolute; inset: -2px; border-radius: 20px; padding: 2px; z-index: -1;
+  background: conic-gradient(from var(--set-ang, 0deg), #8a6418, #f6d77b, #fff6d0, #d9a93a, #8a6418, #e9c25a, #fff3c4, #b8862a, #8a6418);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: set-ach-spin 2.4s linear infinite; }
+.ach-toast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.ach-toast.hide { transform: translate(-50%, -30px) scale(.96); opacity: 0; transition-duration: .4s; }
+.ach-toast .ach-medal { width: 54px; height: 54px; font-size: 28px; flex: none; animation: ach-pop .8s cubic-bezier(.2, 1.7, .4, 1) .15s both; }
+.ach-txt { display: flex; flex-direction: column; min-width: 0; }
+.ach-txt small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f2c94c; }
+.ach-txt b { font-size: 17px; letter-spacing: -.01em; }
+.ach-txt span { font-size: 13px; opacity: .8; }
+.ach-toast.crown { box-shadow: 0 0 0 1px #f6d77b inset, 0 18px 50px -14px rgba(0, 0, 0, .7), 0 0 80px 4px rgba(242, 201, 76, .7); }
+.ach-sparks { position: absolute; left: 41px; top: 50%; pointer-events: none; }
+.ach-sparks i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(#fffbe6, #f2c94c 60%, transparent 70%); opacity: 0;
+  --a: calc(var(--i) * 30deg); animation: set-ach-spark 1s cubic-bezier(.1, .7, .3, 1) calc(.35s + var(--i) * 20ms) both; }
+.ach-medal { display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e9c25a 45%, #a8781f); box-shadow: 0 0 0 2px #f6d77b, 0 4px 14px -4px rgba(0, 0, 0, .5); }
+@keyframes ach-pop { from { transform: scale(.3) rotate(-30deg); } to { transform: none; } }
+
+/* Sammlung */
+.ach-wrap { margin: 0 0 28px; }
+.ach-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ach-head h3 { margin: 0; font-size: 16px; }
+.ach-count { font-weight: 700; font-variant-numeric: tabular-nums; color: #a8781f; }
+.ach-bar { height: 6px; border-radius: 99px; margin: 8px 0 12px; background: linear-gradient(90deg, #d9a93a var(--p), color-mix(in oklab, var(--ink) 10%, transparent) var(--p)); }
+.ach-intro { margin: 0 0 12px; font-size: 13px; color: var(--ink-3); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ach-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px; border-radius: 14px; min-width: 0;
+  background: var(--bg); border: 1px dashed var(--line-2); color: var(--ink-3); }
+.ach-card .ach-medal { width: 42px; height: 42px; font-size: 20px; margin-bottom: 4px; background: color-mix(in oklab, var(--ink) 8%, transparent); box-shadow: none; color: var(--ink-3); font-weight: 700; }
+.ach-card b { font-size: 13.5px; color: var(--ink-2); }
+.ach-card small { font-size: 12px; line-height: 1.35; font-style: italic; overflow-wrap: anywhere; }
+.ach-card.on { border: 1px solid #e9c25a; color: var(--ink-2); background: linear-gradient(160deg, color-mix(in oklab, #f6e2a6 35%, var(--panel)), var(--panel)); box-shadow: 0 6px 18px -12px rgba(168, 120, 31, .7); }
+.ach-card.on .ach-medal { background: radial-gradient(circle at 35% 30%, #fff3c4, #e9c25a 45%, #a8781f); box-shadow: 0 0 0 2px #f6d77b; }
+.ach-card.on b { color: var(--ink); }
+.ach-card.on small { font-style: normal; }
+.ach-card.crown.on { grid-column: 1 / -1; background: linear-gradient(120deg, #fff3c4, #e9c25a 50%, #fff3c4); border-color: #b8862a; }
+.ach-card.crown.on b, .ach-card.crown.on small { color: #3a2706; }
+.set-about-icon { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ach-toast, .ach-toast::before, .ach-toast .ach-medal, .ach-sparks i { animation: none !important; transition: opacity .2s !important; } }

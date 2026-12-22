@@ -1,0 +1,30 @@
+[package]
+name = "studycraft"
+version = "1.9.0"
+edition = "2021"
+license = "MIT"
+description = "Notes, an infinite canvas and flashcards"
+
+# A library as well, because Android starts the app through it.
+[lib]
+name = "studycraft_app"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Only for checks: runs the script named in STUDYCRAFT_PRUEFUNG and prints the window title. Never in a release.
+pruefung = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+kern = { path = "../kern" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "2.0"

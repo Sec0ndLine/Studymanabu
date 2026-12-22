@@ -1,0 +1,62 @@
+/* What a Mini on a board knows, and choosing who lives there. */
+.modal.knowBox { display: flex; flex-direction: column; max-height: 86vh; }
+.knowBox .modal-b { flex: 1; min-height: 0; overflow: auto; }
+.knowBox .modal-f { flex-wrap: wrap; }
+.know { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; }
+.knowMain { min-width: 0; }
+.knowMap { height: min(46vh, 420px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--hover); }
+.knowSpace { position: relative; margin: 0 auto; overflow: hidden; }
+.knowSheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.knowSheet svg { position: absolute; inset: 0; }
+.knowSheet line { stroke: var(--ink-3); stroke-width: 3; }
+.knowSheet line.on { stroke: var(--accent); stroke-width: 5; }
+.knowCard { position: absolute; box-sizing: border-box; padding: 10px 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--card, var(--panel)); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.35; text-align: left; cursor: pointer; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.knowCard span + span { color: var(--ink-2); font-size: 14px; }
+.knowCard.k-shape { justify-content: center; }
+.knowCard span { flex: none; display: block; overflow-wrap: anywhere; }
+.knowCard.k-sticky { color: #26241c; border-color: transparent; }
+.knowCard.k-text { background: none; border-color: transparent; }
+.knowCard.k-shape { text-align: center; border-width: 2px; border-color: var(--ink-3); background: none; }
+.knowCard.k-frame { background: none; border: 2px dashed var(--line-2, var(--line)); font-weight: 600; color: var(--ink-2); }
+.knowCard.k-image { padding: 0; }
+.knowCard img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.knowCard:hover { border-color: var(--accent); }
+.knowCard.on { outline: 4px solid var(--accent); outline-offset: 1px; }
+.knowCard:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+.knowDetail { margin-top: 12px; }
+.knowHint { margin: 0; color: var(--ink-2); }
+.knowText { max-height: 24vh; overflow: auto; overflow-wrap: anywhere; line-height: 1.5; }
+.knowText img { max-width: 100%; max-height: 22vh; }
+.knowNear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
+.knowNear .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.knowNear span.chip { cursor: default; }
+.knowActs { margin-top: 10px; }
+.knowSide h4 { margin: 16px 0 6px; font-size: 13px; color: var(--ink-2); }
+.knowSide p { margin: 6px 0; font-size: 14px; }
+.knowWho { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.knowWho canvas { width: 144px; height: 144px; image-rendering: pixelated; }
+.knowWho b, .knowWho span { display: block; overflow-wrap: anywhere; }
+.knowWho b { font-size: 17px; }
+.knowWho span { color: var(--ink-2); font-size: 13px; }
+.knowBar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.knowBar i { display: block; height: 100%; background: var(--accent); }
+.knowOpen { margin: 0; padding-left: 18px; font-size: 14px; overflow-wrap: anywhere; }
+.knowBox .btn:disabled { opacity: .45; cursor: default; }
+@media (max-width: 720px) {
+  .know { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .knowMap { height: 34vh; }
+  .knowWho { flex-direction: row; gap: 12px; text-align: left; }
+  .knowWho canvas { width: 96px; height: 96px; flex: none; }
+  .knowBox .modal-f { justify-content: stretch; }
+  .knowBox .modal-f .btn { flex: 1 1 auto; }
+}
+
+.miniPickText { margin: 0 0 12px; color: var(--ink-2); }
+.miniPick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; max-height: 46vh; margin-top: 10px; overflow: auto; }
+.miniPick button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.miniPick button[hidden] { display: none; }
+.miniPick button:hover, .miniPick button:focus-visible { border-color: var(--accent); background: var(--hover); }
+.miniPick b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.miniPickArt { display: block; width: 96px; height: 96px; }
+.miniPickArt canvas { width: 96px; height: 96px; image-rendering: pixelated; }
+.board .petAnswer { margin-top: 6px !important; padding-left: 9px; border-left: 4px solid var(--accent); }

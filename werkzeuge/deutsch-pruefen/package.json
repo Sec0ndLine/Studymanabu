@@ -1,0 +1,11 @@
+{
+  "name": "studycraft-deutsch-pruefen",
+  "version": "1.0.0",
+  "description": "Prüft die deutschen Texte der Oberfläche",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "nspell": "^2.1.5"
+  },
+  "private": true
+}

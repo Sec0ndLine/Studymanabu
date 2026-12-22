@@ -1,0 +1,18 @@
+name: Suggest an idea
+description: A wish or an improvement (Idee vorschlagen, gern auf Deutsch)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would this help you with?
+      description: Tell us about the situation, not only about the solution. English or German, both are fine.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What could it look like?
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you solve it today?

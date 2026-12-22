@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Studymanabu</title>
+  <!-- ?v=… forces browsers (and the Edge/Chrome app window in the taskbar) to drop the cached old icon -->
+  <link rel="icon" href="/favicon.ico?v=parchment4" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+  <link rel="icon" href="/icon-32.png?v=parchment4" type="image/png" sizes="32x32">
+  <link rel="icon" href="/icon-192.png?v=parchment4" type="image/png" sizes="192x192">
+  <link rel="icon" href="/icon.svg?v=parchment4" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png?v=parchment4">
+  <link rel="manifest" href="/manifest.json?v=parchment4">
+  <meta name="theme-color" content="#842D41">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/craft.css?v=4">
+<link rel="stylesheet" href="/css/studio.css"><link rel="stylesheet" href="/css/buddy.css"><link rel="stylesheet" href="/css/board.css"><link rel="stylesheet" href="/css/knowledge.css"><link rel="stylesheet" href="/css/settings.css"><link rel="stylesheet" href="/css/lernstand.css"><link rel="stylesheet" href="/css/erfolge.css">
+<link rel="stylesheet" href="/css/klar.css"><link rel="stylesheet" href="/css/pause.css">
+<link rel="stylesheet" href="/css/motion.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="scrim" id="scrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" id="brand">
+        <img class="brand-icon" src="/icon.svg?v=parchment4" width="30" height="30" alt="">
+        <b>Studymanabu</b>
+        <button class="icon-btn" id="sideBtn" data-i="side" data-tt="Seitenleiste einklappen"></button>
+      </div>
+      <div class="k-top">
+        <button class="search-btn" id="searchBtn" data-i="search"><span data-t="Suchen">Search</span><kbd data-t="Strg K">Ctrl K</kbd></button>
+        <button class="k-new" id="newBtn" data-i="plus" data-tt="Neu anlegen" aria-haspopup="menu"></button>
+      </div>
+      <nav class="nav">
+        <a class="nav-item" data-page="home" data-i="home" href="#/home"><span data-t="Heute">Today</span></a>
+        <a class="nav-item" id="navReview" data-i="cards" href="#/cards"><span data-t="Karteikarten">Flashcards</span><em class="due" id="dueBadge"></em></a>
+        <a class="nav-item" data-page="library" data-i="library" href="#/library"><span data-t="Konzepte &amp; Dateien">Concepts &amp; files</span></a>
+        <button class="nav-item nav-more" id="moreBtn" data-i="chev" aria-expanded="false" aria-controls="moreNav"><span></span><i class="peek"></i></button>
+        <div class="nav-extra" id="moreNav" hidden>
+          <a class="nav-item" data-page="kana" data-i="kana" href="#/kana"><span data-t="Hiragana">Hiragana</span><em id="kanaCount"></em></a>
+          <a class="nav-item" data-page="words" data-i="words" href="#/words"><span data-t="Wortschatz">Vocabulary</span></a>
+          <a class="nav-item" data-page="inseln" data-i="album" href="#/inseln"><span data-t="Sammelbuch">Collection</span></a>
+        </div>
+      </nav>
+      <div class="k-sec">
+        <div class="k-tabs" role="tablist">
+          <button role="tab" id="tabDocs" aria-controls="tree" data-t="Dokumente">Documents</button>
+          <button role="tab" id="tabDecks" aria-controls="standDecks" data-t="Stapel">Decks</button>
+        </div>
+        <button class="icon-btn" id="filterBtn" data-i="filter" data-tt="Filtern und sortieren" aria-haspopup="menu"></button>
+      </div>
+      <div class="ls-filter" id="standFilter" hidden></div>
+      <div class="tree" id="tree" role="tree" aria-labelledby="tabDocs"></div>
+      <div class="tree" id="standDecks" role="tree" aria-labelledby="tabDecks" hidden></div>
+      <div class="side-foot">
+        <div class="ls-box" id="lernstand"></div>
+        <span class="save-state" id="saveState" role="status"></span>
+        <button class="icon-btn" id="settingsBtn" data-i="gear" data-tt="Einstellungen"></button>
+      </div>
+    </aside>
+    <main class="main" id="main">
+      <header class="topbar" id="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" data-i="menu" data-tt="Seitenleiste zeigen"></button>
+        <div class="crumbs" id="crumbs"></div>
+        <div class="top-actions">
+          <div class="top-page" id="topActions"></div>
+          <button class="btn" id="tutorBtn" data-i="spark" aria-pressed="false"><span data-t="KI-Tutor">AI tutor</span></button>
+        </div>
+      </header>
+      <div class="view" id="view"></div>
+    </main>
+    <aside class="tutor" id="tutor" hidden></aside>
+  </div>
+  <div id="overlay"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

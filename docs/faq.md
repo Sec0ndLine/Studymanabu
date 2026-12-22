@@ -1,0 +1,40 @@
+# Questions and answers
+
+**What does the name mean?**
+*Manabu* (学ぶ) is Japanese for “to learn”. The app used to be called StudyCraft, and the data folder still has that name.
+
+**Does it cost anything?**
+No. The app is free and its code is open (MIT license). Only an online AI costs money, and you pay its provider directly.
+
+**Do I need the internet?**
+No, only for an online AI. A model on your own computer works without the internet too.
+
+**Which languages does it speak?**
+English and German. A new installation starts in English. To change it, open the settings at the bottom left, then **Appearance › Language**. If your app is still in German, the way is **Darstellung › Sprache › English**. Found a text that sounds odd? Please [tell us](https://github.com/Sec0ndLine/Studymanabu/issues).
+
+**Can I use it on Windows?**
+You can build an installer yourself, but nobody has tested it on a real Windows computer yet. If you try it, we would love to hear how it went.
+
+**Is there a version for Mac or for phones?**
+No. A phone app is planned, without a date.
+
+**Can I import my Anki decks?**
+Not yet. It is on the list.
+
+**Can I use it on two computers?**
+There is no sync. You can move your data: close the app, copy the [data folder](privacy-and-security.md#where-your-data-is) to the other computer, and only then open the app there. Do not work on both at the same time, because the copies cannot be merged.
+
+**Why did my line with `>>` not become a card?**
+Because you decide what becomes a card. Right-click the line and choose **Create flashcard…**.
+
+**I deleted something. Can I get it back?**
+Right away with `Ctrl` + `Z` or the **Undo** button in the message. Later under **Settings › Data**, where you can restore a backup. The app saves the current state first.
+
+**Can I turn off the Minis' breaks?**
+They are off until you turn them on, under **Settings › Study › Breaks**.
+
+**Does the app train an AI with my notes?**
+The app itself sends nothing. If you set up an online AI, the rules of its provider apply. [What an AI gets to see](privacy-and-security.md#what-an-ai-gets-to-see)
+
+**Something does not work. What now?**
+Please [open an issue](https://github.com/Sec0ndLine/Studymanabu/issues/new/choose), in English or German. Check that your pictures show no private notes.

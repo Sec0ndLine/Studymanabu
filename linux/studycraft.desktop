@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Studymanabu
+GenericName=Notizen, Canvas & Karteikarten
+Comment=Lokale Notizen mit unendlichem Canvas und Spaced Repetition
+Exec=@BIN@
+Icon=studycraft
+Terminal=false
+Categories=Education;Office;
+Keywords=notes;flashcards;canvas;whiteboard;spaced repetition;karteikarten;
+StartupNotify=false

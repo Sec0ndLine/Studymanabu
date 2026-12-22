@@ -1,0 +1,78 @@
+{
+  "name": "studycraft-desktop",
+  "productName": "Studymanabu",
+  "version": "1.9.0",
+  "description": "Studymanabu as a desktop app: notes, an infinite canvas and flashcards.",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Studymanabu",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "app.studycraft.desktop",
+    "productName": "Studymanabu",
+    "artifactName": "Studymanabu-${version}-linux-x86_64.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "links.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server.js",
+        "to": "server/server.js"
+      },
+      {
+        "from": "../ai.js",
+        "to": "server/ai.js"
+      },
+      {
+        "from": "../package.json",
+        "to": "server/package.json"
+      },
+      {
+        "from": "../public",
+        "to": "server/public"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "../public/icon-512.png",
+      "executableName": "studycraft",
+      "synopsis": "Notizen, Canvas & Karteikarten",
+      "desktop": {
+        "entry": {
+          "Name": "Studymanabu",
+          "Comment": "Notes, an infinite canvas and flashcards",
+          "StartupWMClass": "studycraft"
+        }
+      },
+      "syncDesktopName": true
+    }
+  },
+  "desktopName": "studycraft.desktop",
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "tar": "^8.1.9",
+    "app-builder-lib": {
+      "semver": "^7.8.6",
+      "minimatch": "^11.0.8"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}

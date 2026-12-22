@@ -1,0 +1,144 @@
+/* Studymanabu — high-contrast CraftSuite surfaces and burgundy and parchment identity.
+   Kept separate so the existing editor and canvas geometry remain intact. */
+:root {
+  --bg: #F3EDE2; --panel: #ffffff; --side: #E8DDCC;
+  --ink: #2C1B1A; --ink-2: #58403A; --ink-3: #6D5147;
+  --line: #C7B6A2; --line-2: #A58B75;
+  --accent: #842D41; --accent-2: #F1DCE0; --accent-ink: #ffffff;
+  --card: #ffffff; --board: #EEE5D5; --grid: rgba(90, 77, 126, .2);
+  --mark: #f5e7a3; --cloze: #F1DCE0; --sel: #842D41;
+  --shadow: 0 2px 6px rgba(35, 25, 65, .035);
+  --shadow-lg: 0 16px 60px rgba(24, 18, 44, .2);
+  --hover: rgba(110, 95, 155, .08); --hero: #F1DCE0;
+  --hero-end: #FAF0D9; --hero-line: #CBA386;
+  --action: #842D41; --action-hover: #6B2033; --action-ink: #ffffff;
+  --radius: 8px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #181416; --panel: #281E23; --side: #21191C;
+    --ink: #FFF3DA; --ink-2: #E3CFB4; --ink-3: #C3ADA4;
+    --line: #68464C; --line-2: #A18276;
+    --accent: #F0BBCA; --accent-2: #4A202A; --accent-ink: #2C1B1A;
+    --card: #302329; --board: #1C1619; --grid: rgba(171, 160, 205, .18);
+    --mark: #594c1a; --cloze: #4A202A; --sel: #F0BBCA;
+    --warn: #efb276; --danger: #ff938e;
+    --shadow: 0 2px 6px rgba(0, 0, 0, .1);
+    --shadow-lg: 0 16px 60px rgba(0, 0, 0, .5);
+    --hover: rgba(180, 170, 220, .08); --hero: #4A202A;
+    --hero-end: #362027; --hero-line: #A17655; --action: #F0BBCA; --action-hover: #F9D1D9; --action-ink: #2C1B1A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #181416; --panel: #281E23; --side: #21191C;
+  --ink: #FFF3DA; --ink-2: #E3CFB4; --ink-3: #C3ADA4;
+  --line: #68464C; --line-2: #A18276;
+  --accent: #F0BBCA; --accent-2: #4A202A; --accent-ink: #2C1B1A;
+  --card: #302329; --board: #1C1619; --grid: rgba(171, 160, 205, .18);
+  --mark: #594c1a; --cloze: #4A202A; --sel: #F0BBCA;
+  --warn: #efb276; --danger: #ff938e;
+  --shadow: 0 2px 6px rgba(0, 0, 0, .1);
+  --shadow-lg: 0 16px 60px rgba(0, 0, 0, .5);
+  --hover: rgba(180, 170, 220, .08); --hero: #4A202A;
+  --hero-end: #362027; --hero-line: #A17655; --action: #F0BBCA; --action-hover: #F9D1D9; --action-ink: #2C1B1A; color-scheme: dark;
+}
+body { font-size: 14px; }
+button, input, select, textarea { accent-color: var(--accent); }
+::selection { background: var(--accent-2); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app { grid-template-columns: 252px minmax(0, 1fr) auto; }
+.sidebar { padding: 18px 12px 12px; gap: 8px; }
+.brand { padding: 2px 8px 14px; gap: 10px; font-size: 19px; letter-spacing: -.5px; }
+.brand-icon { width: 44px; height: 44px; flex: none; border-radius: 12px; }
+.brand-copy { display: flex; flex-direction: column; line-height: 1.3; }
+.brand-copy small { color: var(--ink-3); font-size: 11px; font-weight: 400; letter-spacing: .1px; margin-top: 3px; }
+.search-btn { border-radius: 7px; padding: 9px 10px; color: var(--ink-2); background: var(--bg); }
+.search-btn:hover { border-color: var(--line-2); }
+.nav { gap: 4px; margin-top: 8px; }
+.nav-item { border-radius: 7px; padding: 10px 12px; }
+.nav-item.active { box-shadow: inset 3px 0 var(--accent); font-weight: 600; }
+.nav-item:hover, .icon-btn:hover, .tree-item:hover, .backlink:hover, .btn.ghost:hover,
+.fch-card.docs .doc:hover, .fch-card.docs .grp:hover, .fch-table tr:hover td { background: var(--hover); }
+.side-head { margin-top: 20px; font-size: 11px; letter-spacing: .08em; }
+.tree { padding-top: 8px; }
+.tree-item { min-height: 34px; border-radius: 6px; font-size: 13px; }
+.tree-item.active { box-shadow: none; background: var(--accent-2); color: var(--ink); }
+.tree-item.active:hover { background: var(--accent-2); }
+.side-foot { gap: 0; padding-top: 10px; }
+.save-state { font-size: 11px; }
+.topbar { height: 54px; background: var(--side); padding-left: 24px; }
+.crumbs { font-size: 13px; }
+.btn { padding: 7px 12px; border-radius: 7px; font-size: 13px; font-weight: 500; }
+.btn.primary { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+.btn.primary:hover { background: var(--action-hover); border-color: var(--action-hover); filter: none; }
+.btn:not(.primary):not(.ghost):hover { background: var(--hover); border-color: var(--ink-3); }
+.icon-btn { border-radius: 6px; }
+.badge { font-size: 11px; background: var(--accent-2); color: var(--accent); }
+.doc { max-width: 880px; padding-top: 52px; }
+.doc-title { font-size: 32px; letter-spacing: -.8px; }
+.b-text { line-height: 26px; min-height: 28px; }
+.b-text.heading { letter-spacing: -.3px; }
+.fch { max-width: 1160px; padding: 30px 36px 80px; }
+.study-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+.study-heading h1 { font-size: 28px; font-weight: 650; letter-spacing: -.8px; margin: 0 0 5px; line-height: 1.2; }
+.study-heading p { color: var(--ink-3); font-size: 13px; margin: 0; }
+.study-date { font-size: 12px; color: var(--ink-2); white-space: nowrap; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.fch-tabs { gap: 18px; margin-bottom: 26px; }
+.fch-tab { border-radius: 0; padding: 9px 2px 12px; font-size: 13px; }
+.fch-tab:hover { background: transparent; color: var(--accent); }
+.fch-tab.on { font-weight: 600; }
+.fch-row { gap: 18px; margin-bottom: 18px; }
+.fch-grid { gap: 18px; }
+.fch-card { border-radius: 10px; padding: 22px 24px; }
+.fch-card h3 { font-size: 11px; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 16px; }
+.fch-card .big { gap: 12px; margin-bottom: 18px; }
+.fch-card .big b { font-size: 44px; font-weight: 600; letter-spacing: -1.5px; }
+.fch-card .big span { font-size: 13px; }
+.fch-card.goal { background: linear-gradient(120deg, var(--hero), var(--hero-end)); border-color: var(--hero-line); }
+.fch-card.goal .meta { color: var(--ink-2); }
+.fch-card.goal .btn.primary { padding: 10px 16px; }
+.fch-card .streak { border-top: 1px solid var(--hero-line); gap: 8px; flex-wrap: wrap; font-size: 12px; padding-top: 14px; margin-top: 20px; }
+.fch-card .line { border-bottom-style: solid; padding: 9px 0; font-size: 13px; }
+.fch-card .line:last-child { border-bottom: 0; }
+.bar { border: 0; background: var(--hover); }
+.bar i { background: var(--accent); }
+.fch-card.chart { margin-bottom: 18px; }
+.toolbar, .zoombar, .navpanel { border-radius: 8px; box-shadow: var(--shadow); }
+.tutor { background: var(--side); }
+.tutor-head { height: 54px; }
+.tutor-input textarea { background: var(--bg); border-radius: 8px; }
+.msg.user { border-radius: 10px 10px 3px 10px; }
+.modal, .palette { border-radius: 12px; }
+.modal-h { padding: 16px 20px; }
+.modal-b { padding: 20px; }
+.field input, .field select, .field textarea { border-radius: 6px; }
+.field input:focus, .field select:focus, .field textarea:focus, .tutor-input textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.flag.due, .fch-card.exam.today .badge-st { background: color-mix(in srgb, var(--warn) 15%, var(--panel)); color: var(--warn); }
+.fch-card.exam.behind .badge-st { background: color-mix(in srgb, var(--danger) 15%, var(--panel)); color: var(--danger); }
+.toast.error { background: #ac363e; color: #ffffff; }
+@media (max-width: 1100px) { .fch { padding: 24px 22px 60px; } .tutor { width: 340px; } .fch-card { padding: 18px; } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { width: 268px; }
+  .tutor { width: min(400px, 100vw); }
+  .topbar { padding-left: 12px; }
+  .doc { padding: 28px 16px 40vh; }
+}
+@media (max-width: 540px) {
+  .fch { padding: 22px 16px 56px; }
+  .study-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .study-heading h1 { font-size: 25px; }
+  .fch-tabs { gap: 14px; }
+  .fch-tab { font-size: 12px; }
+  .fch-card .big b { font-size: 36px; }
+  .fch-filters input { min-width: 0; width: 100%; }
+}
+@media (pointer: coarse) { .btn, .icon-btn, .fch-tab, .tree-item { min-height: 44px; } .icon-btn { min-width: 44px; } }
+
+/* Clear boundaries and chart colors in both themes. */
+.search-btn, .field input, .field select, .field textarea { border-color: var(--line-2); }
+.nav-item.active { background: var(--accent-2); color: var(--accent); }
+.fch-tab.on { border-bottom-color: var(--accent); }
+.heat i.l1, .legend i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+.heat i.l2, .legend i.l2 { background: color-mix(in srgb, var(--accent) 70%, var(--panel)); }
+.heat i.l3, .legend i.l3 { background: var(--accent); }

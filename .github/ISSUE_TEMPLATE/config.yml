@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Sec0ndLine/Studymanabu/security/advisories/new
+    about: Please report it privately and not as a public issue.
+  - name: Ask a question
+    url: https://github.com/Sec0ndLine/Studymanabu/discussions
+    about: For questions and for showing how you study (Fragen, gern auch auf Deutsch).

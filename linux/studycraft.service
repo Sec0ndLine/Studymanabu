@@ -1,0 +1,9 @@
+[Unit]
+Description=Studymanabu (local notes, canvas and flashcards)
+
+[Service]
+ExecStart=@NODE@ @APP@/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

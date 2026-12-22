@@ -1,0 +1,89 @@
+# A tag like v1.8.0 builds the Linux files and puts them into a DRAFT release. A person checks and publishes it.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The tag must match the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p 'JSON.parse(fs.readFileSync("package.json")).version')
+          app=$(sed -n 's/^version = "\(.*\)"/\1/p' app/fenster/Cargo.toml | head -n 1)
+          if [ "$TAG" != "v$version" ] || [ "$app" != "$version" ]; then
+            echo "::error::Tag $TAG, package.json $version and app/fenster/Cargo.toml $app do not match."
+            exit 1
+          fi
+      - name: Build .deb and AppImage
+        run: app/bau/bauen.sh linux
+      - name: Collect the files
+        run: |
+          mkdir ausgabe
+          cp app/fertig/*.deb app/fertig/*.AppImage app/LIZENZEN-RUST.txt ausgabe/
+          test "$(ls ausgabe/*.deb | wc -l)" -eq 1
+          test "$(ls ausgabe/*.AppImage | wc -l)" -eq 1
+      # Only the app's own program: libraries of others contain folders of their authors.
+      - name: No folders of the build computer in the app
+        run: |
+          work=$(mktemp -d)
+          dpkg-deb -x ausgabe/*.deb "$work/deb"
+          cp ausgabe/*.AppImage "$work/app"
+          chmod +x "$work/app"
+          (cd "$work" && ./app --appimage-extract usr/bin/studymanabu > /dev/null)
+          for file in "$work/deb/usr/bin/studymanabu" "$work/squashfs-root/usr/bin/studymanabu"; do
+            test -s "$file"
+            if grep -aqE '/home/[A-Za-z0-9]' "$file"; then
+              echo "::error::The app contains a home folder."
+              exit 1
+            fi
+          done
+      - name: Checksums
+        working-directory: ausgabe
+        run: |
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: ausgabe/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: ausgabe
+      - name: Create the draft
+        working-directory: ausgabe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" --draft --verify-tag --title "Studymanabu ${TAG#v}" \
+            --notes "Draft. Add the text for this version, test the files, then publish." -- *

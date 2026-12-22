@@ -1,0 +1,45 @@
+name: Report a bug
+description: Something does not work (Fehler melden, gern auf Deutsch)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or German, both are fine. This page is public: please check that text and pictures show no private notes, names or API keys.
+        Security problems belong in a [private report](https://github.com/Sec0ndLine/Studymanabu/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Open a canvas
+        2. …
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the settings under “About Studymanabu”.
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes:
+      label: How do you run it?
+      options: ['Linux (.deb)', 'Linux (AppImage)', 'Windows (built it myself)', 'Browser (node server.js)']
+    validations: { required: true }
+  - type: input
+    id: details
+    attributes:
+      label: System
+      description: For example Ubuntu 24.04 with GNOME, or Windows 11.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A picture or an error message often helps.

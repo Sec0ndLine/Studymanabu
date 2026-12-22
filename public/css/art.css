@@ -1,0 +1,15 @@
+.petWalker svg{width:100%;display:block;overflow:visible}
+.joint,.finger{transform-box:fill-box;transform-origin:90% 50%;animation:joints 1.4s ease-in-out infinite alternate}
+.finger{transform-origin:50% 0;animation-duration:.7s}
+@keyframes joints{to{transform:rotate(12deg)}}
+.walking .atem{animation:schweb .18s infinite alternate}
+.auge{transform-box:fill-box;transform-origin:center;animation:blinz 5.5s infinite}
+.schweb{animation:schweb 3s ease-in-out infinite alternate}
+.funkel{animation:funkel 2.2s ease-in-out infinite}
+.hops .atem{animation:hops .5s ease-out 2}
+@keyframes atem{to{transform:scale(1.015,.985)}}
+@keyframes blinz{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.1)}}
+@keyframes schweb{to{transform:translateY(-5px)}}
+@keyframes funkel{0%,100%{opacity:.15}50%{opacity:1}}
+.atem{transform-box:fill-box;transform-origin:50% 100%;animation:atem 2.4s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.petWalker *{animation:none!important}}

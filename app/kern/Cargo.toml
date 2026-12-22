@@ -1,0 +1,17 @@
+[package]
+name = "kern"
+version = "1.9.0"
+edition = "2021"
+license = "MIT"
+description = "Studymanabu ohne Fenster: Daten, Sicherungen und KI-Anbindung."
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+sha2 = "0.10"
+ureq = "3"
+url = "2"
+
+[dev-dependencies]
+tiny_http = "0.12"

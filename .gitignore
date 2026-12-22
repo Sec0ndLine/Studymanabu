@@ -1,0 +1,19 @@
+# local data and secrets never belong in the repository
+*.db
+*.db-shm
+*.db-wal
+ai.json
+data/
+backups/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+# Bauergebnisse und Zugangsdaten
+desktop/dist/
+*.AppImage
+*.token
+.env*
+
+# Eigene Lerninhalte mit fremden Rechten: nur auf dem eigenen Rechner, nie im Repository
+public/js/privat/
