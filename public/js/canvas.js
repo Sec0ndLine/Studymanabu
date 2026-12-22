@@ -512,7 +512,8 @@ export function mountBoard(view, boardId, app) {
   }
 
   function signature(it) {
-    let s = JSON.stringify(it.type === 'note' || it.type === 'text' ? { ...it, h: 0 } : it);
+    // Where it lies does not change its content: a dragged item is moved, not built again.
+    let s = JSON.stringify({ ...it, x: 0, y: 0, ...(it.type === 'note' || it.type === 'text' ? { h: 0 } : {}) });
     if (it.type === 'note') {
       const n = S.nodes.get(it.node);
       s += '|' + (n ? n.text + '|' + (n.private ? 1 : 0) + '|' + childPreview(it).map((c) => c.text).join('\u0001') + '|' + cardFlag(it.node) : 'missing');
