@@ -1,0 +1,33 @@
+/* Import from Anki: the preview window. Colours only through the theme variables. */
+.anki h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 16px 0 6px; }
+.anki p { margin: 0 0 8px; }
+.anki-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.anki-head .btn { padding: 2px 8px; }
+.anki-decks { list-style: none; margin: 0 0 8px; padding: 4px; max-height: 176px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.anki-decks label { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.anki-decks label:hover { background: var(--accent-2); }
+.anki-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.anki-decks em { font-style: normal; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.anki-count { font-size: 13px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.anki-samples { display: grid; gap: 6px; }
+.anki-sample { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; max-height: 92px; overflow: hidden; overflow-wrap: anywhere; }
+.anki-back { border-left: 1px dashed var(--line-2); padding-left: 12px; color: var(--ink-2); }
+.anki-option { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; cursor: pointer; }
+.anki-option input { margin-top: 3px; }
+.anki-option small { display: block; color: var(--ink-3); }
+.anki input[type=checkbox] { accent-color: var(--accent); }
+.anki-notes { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.anki-notes li { margin-bottom: 2px; }
+.anki-note { color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+.anki-error { color: var(--danger); font-weight: 500; }
+.anki-done { font-size: 17px; font-weight: 600; }
+.anki-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.anki-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.anki + .modal-f { position: sticky; bottom: 0; background: var(--panel); }
+@media (max-width: 520px) { .anki-sample { grid-template-columns: 1fr; } .anki-back { border-left: 0; padding-left: 0; } }
+
+/* Pictures on cards (imported ones) and line breaks in code */
+.md-img { display: block; max-width: 100%; max-height: 320px; margin: 6px auto; border-radius: 6px; }
+.fc code, .anki-sample code { white-space: pre-wrap; }
+td .md-img, .anki-sample .md-img { max-height: 60px; margin: 0; }
+.nt .md-img { max-height: 180px; }

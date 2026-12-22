@@ -173,6 +173,17 @@ export function putNode(id, patch, opts = {}) {
   }, opts);
 }
 
+/**
+ * Many new notes with exactly these cards, as one step (an import). putNode would look up the cards after
+ * every note, which takes minutes with thousands of them. Existing records are never overwritten.
+ */
+export function addMany(newNodes, newCards) {
+  tx(() => {
+    for (const n of newNodes) if (!nodes.has(n.id)) raw('n', n.id, n);
+    for (const c of newCards) if (!cards.has(c.id)) raw('c', c.id, c);
+  });
+}
+
 export function deleteNode(id) {
   tx(() => {
     const gone = new Set([...descendants(id), id]);
