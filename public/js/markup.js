@@ -173,6 +173,7 @@ export function plain(text) {
     .replace(/,,([^,\n]+),,/g, '$1')
     .replace(/\{\{([^{}]+)\}\}/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1$2') // *italic*, as render() reads it
     .replace(/==([^=]+)==/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\u0002(\d+)\u0002/g, (all, i) => kept[i] ?? all);

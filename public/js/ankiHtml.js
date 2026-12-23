@@ -179,7 +179,8 @@ export function htmlToText(html, hooks = {}) {
   }
 
   const out = lines.map((runs) => compose(runs, hold, held));
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, '');
+  // a single non-breaking space (Anki's editor writes many) becomes a space, so that search finds the words
+  return out.join('\n').replace(/(?<!\u00a0)\u00a0(?!\u00a0)/g, ' ').replace(/\n{3,}/g, '\n\n').replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, '');
 }
 
 /** One line from its runs: formatting marks, then everything typed that would look like markup is escaped. */

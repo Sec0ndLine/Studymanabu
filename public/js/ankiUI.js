@@ -13,7 +13,7 @@ import { showCards } from './flashcards.js';
 import { readAnki, breathe, LIMITS } from './ankiRead.js';
 import { convert, choose, build, importedCards, imageType } from './ankiImport.js';
 
-const SAVE_LIMIT = 40e6; // characters of one change sent to the store
+const SAVE_LIMIT = 48e6; // bytes of one change; the server takes 64 MB
 const EXTENSION = /\.(apkg|colpkg)$/i;
 const fail = (code) => { throw Object.assign(new Error(code), { code }); };
 const num = (x) => Number(x).toLocaleString(loc());
@@ -54,9 +54,9 @@ function start(app, file) {
   if (open) return;
   const abort = new AbortController(), signal = abort.signal;
   const body = h('div', { class: 'anki' });
-  const m = modal(_t('Aus Anki importieren'), body, [], { width: '620px', onClose: () => { abort.abort(); open = null; } });
+  const m = modal(_t('Aus Anki importieren'), body, [], { width: 'min(620px, calc(100vw - 32px))', onClose: () => { abort.abort(); open = null; } });
   m.el.tabIndex = -1;
-  const foot = h('div', { class: 'modal-f' });
+  const foot = h('div', { class: 'modal-f anki-foot' });
   m.el.append(foot);
   open = m;
   const show = (content, buttons) => {
@@ -176,7 +176,8 @@ function start(app, file) {
       deckNodes: KB.decks(), posTop: S.posAfter(null, undefined), posIn: (id) => S.posAfter(id, undefined),
       color: (i) => [...DECK_COLORS].sort((a, b) => used.filter((c) => c === a).length - used.filter((c) => c === b).length)[i % DECK_COLORS.length],
     });
-    if (made.nodes.reduce((a, n) => a + JSON.stringify(n).length, 0) + made.cards.length * 250 > SAVE_LIMIT) fail('selection');
+    const utf8 = new TextEncoder(); // Japanese takes three bytes a sign
+    if (made.nodes.reduce((a, n) => a + utf8.encode(JSON.stringify(n)).length + 40, 0) + made.cards.length * 300 > SAVE_LIMIT) fail('selection');
     S.addMany(made.nodes, made.cards);
     const undo = S.undoLast();
     app.refresh();
@@ -208,7 +209,7 @@ function start(app, file) {
 
 /** What cannot be taken over, or comes over changed, for the chosen notes. */
 function lossLines(plan, items, data) {
-  const sum = { sound: new Set(), remote: new Set(), missing: new Set(), svg: new Set() };
+  const sum = { sound: new Set(), remote: new Set(), missing: new Set(), svg: new Set(), cut: new Set() };
   for (const it of items) for (const k of Object.keys(sum)) for (const name of it.loss[k]) sum[k].add(name);
   const { lost } = plan, out = [];
   const add = (n, one, many) => { if (n) out.push(tn(one, many, n, { n: num(n) })); };
@@ -216,6 +217,7 @@ function lossLines(plan, items, data) {
   add(sum.missing.size, '{n} Bild fehlt in der Datei.', '{n} Bilder fehlen in der Datei.');
   add(sum.remote.size, '{n} Bild aus dem Internet wird nicht geladen.', '{n} Bilder aus dem Internet werden nicht geladen.');
   add(sum.svg.size, '{n} SVG-Bild wird aus Sicherheitsgründen nicht übernommen.', '{n} SVG-Bilder werden aus Sicherheitsgründen nicht übernommen.');
+  add(sum.cut.size, '{n} sehr langes Feld wird nach 20.000 Zeichen abgeschnitten.', '{n} sehr lange Felder werden nach 20.000 Zeichen abgeschnitten.');
   add(lost.occlusion, '{n} Karte mit verdeckten Bildbereichen (Image Occlusion) kann nicht übernommen werden.', '{n} Karten mit verdeckten Bildbereichen (Image Occlusion) können nicht übernommen werden.');
   add(lost.empty, '{n} leere Karte wird ausgelassen.', '{n} leere Karten werden ausgelassen.');
   add(lost.broken, '{n} Karte ohne Notiz oder Vorlage wird ausgelassen.', '{n} Karten ohne Notiz oder Vorlage werden ausgelassen.');

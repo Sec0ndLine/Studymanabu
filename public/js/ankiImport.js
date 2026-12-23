@@ -107,7 +107,7 @@ export function tagLine(tags) {
 
 // ---------- one note ----------
 // files by name, so a sound on both sides of a card, or on two cards, counts once
-const emptyLoss = () => ({ sound: new Set(), remote: new Set(), missing: new Set(), svg: new Set() });
+const emptyLoss = () => ({ sound: new Set(), remote: new Set(), missing: new Set(), svg: new Set(), cut: new Set() });
 export const imageMarker = (i) => `\uE100${i}\uE101`;
 
 /** Converts HTML for one note; pictures and sounds are noted in `loss` and `used`. */
@@ -128,7 +128,9 @@ function converter(data, images, loss, used) {
   };
   return (html) => {
     const text = htmlToText(html, hooks);
-    return text.length > MAX_TEXT ? text.slice(0, MAX_TEXT) + '…' : text;
+    if (text.length <= MAX_TEXT) return text;
+    loss.cut.add(html);
+    return text.slice(0, MAX_TEXT) + '…';
   };
 }
 

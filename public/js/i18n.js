@@ -27,6 +27,8 @@ export const tn = (one, many, n, vars) => t(n === 1 ? one : many, { n, ...vars }
 
 export const EN = {
   // ---- Aus Anki importieren ----
+  '{n} sehr langes Feld wird nach 20.000 Zeichen abgeschnitten.': '{n} very long field is cut after 20,000 characters.',
+  '{n} sehr lange Felder werden nach 20.000 Zeichen abgeschnitten.': '{n} very long fields are cut after 20,000 characters.',
   '[Bild]': '[Picture]',
   '[Ton]': '[Sound]',
   '[Bild fehlt]': '[Picture missing]',

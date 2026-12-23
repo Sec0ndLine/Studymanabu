@@ -23,8 +23,8 @@
 .anki-done { font-size: 17px; font-weight: 600; }
 .anki-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .anki-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
-.anki + .modal-f { position: sticky; bottom: 0; background: var(--panel); }
-@media (max-width: 520px) { .anki-sample { grid-template-columns: 1fr; } .anki-back { border-left: 0; padding-left: 0; } }
+.anki-foot { position: sticky; bottom: 0; background: var(--panel); } /* the buttons stay in sight */
+@media (max-width: 520px) { .anki-sample { grid-template-columns: 1fr; } .anki-back { border-left: 0; padding-left: 0; } .anki-sample { max-height: 150px; } }
 
 /* Pictures on cards (imported ones) and line breaks in code */
 .md-img { display: block; max-width: 100%; max-height: 320px; margin: 6px auto; border-radius: 6px; }
