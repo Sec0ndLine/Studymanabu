@@ -2,9 +2,11 @@
 
 <img src="public/icon-192.png" width="88" alt="">
 
-# Studymanabu
+# LoreCraft
 
-**Notes, an infinite canvas and flashcards in one app that belongs to you.**
+### Learn with Minis
+
+Notes, an infinite canvas and flashcards in one app that belongs to you.
 
 [![Tests](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-842d41)](LICENSE)
@@ -20,13 +22,13 @@
 
 </div>
 
-You write notes, arrange them on a canvas and turn the important parts into flashcards. Studymanabu then plans when you should see each card again. Everything is stored on your computer. *Manabu* (学ぶ) is Japanese for “to learn”.
+You write notes, arrange them on a canvas and turn the important parts into flashcards. LoreCraft then plans when you should see each card again. Everything is stored on your computer.
 
 ## Is it for you?
 
 **Yes, if you** study for exams, learn a language or teach yourself something, think better with arrows and space than in long lists, and want to keep your notes on your own computer.
 
-**Not yet, if you** need sync between devices, a phone app or shared notebooks. Studymanabu cannot do that today.
+**Not yet, if you** need sync between devices, a phone app or shared notebooks. LoreCraft cannot do that today.
 
 ## What makes it special
 
@@ -137,15 +139,15 @@ Finished files appear under [Releases](https://github.com/Sec0ndLine/Studymanabu
 
 | System | File | How |
 |---|---|---|
-| Debian, Ubuntu, Mint | `Studymanabu_…_amd64.deb` | `sudo apt install ./Studymanabu_…_amd64.deb` |
-| Other Linux systems | `Studymanabu_…_amd64.AppImage` | make it executable and start it |
-| Windows 10 and 11 | no finished file | [build it yourself](#build-it-yourself), for testing only |
+| **Windows 10 and 11** | `LoreCraft-…-Windows-Installer.exe` | double-click it and follow the steps |
+| Debian, Ubuntu, Mint | `LoreCraft_…_amd64.deb` | `sudo apt install ./LoreCraft_…_amd64.deb` |
+| Other Linux systems | `LoreCraft_…_amd64.AppImage` | make it executable and start it |
 
 > [!NOTE]
 > The app starts in English and also speaks German. You can switch in the first window or later under **Settings › Appearance › Language**.
 
 > [!WARNING]
-> The Windows installer is not signed and has never been tested on a real Windows computer. Windows will warn you about it. Please do not use it for your only copy of important notes.
+> The Windows installer is not signed, so Windows warns you about it: choose **More info**, then **Run anyway**. The Windows version is still young. Please keep a backup of important notes.
 
 New here? [Getting started](docs/getting-started.md) takes you to your first card.
 
@@ -164,7 +166,7 @@ You need Linux with Docker. The first build downloads a lot and takes a while.
 
 ```sh
 app/bau/bauen.sh linux      # .deb, AppImage and the plain program
-app/bau/bauen.sh windows    # Windows installer (unsigned, untested)
+app/bau/bauen.sh windows    # Windows installer (unsigned)
 ```
 
 The results are in `app/fertig/`.
@@ -174,7 +176,7 @@ The results are in `app/fertig/`.
 The same interface runs in your browser with Node.js 22.13 or newer. There is nothing to install with npm.
 
 ```sh
-node server.js --open --data ~/studymanabu-test   # always use a separate folder for testing
+node server.js --open --data ~/lorecraft-test   # always use a separate folder for testing
 node --test test/*.test.js
 ```
 
@@ -184,11 +186,11 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture overview](do
 
 These are plans without dates:
 
-- [ ] Import from Anki and Markdown
+- [ ] Import from Markdown
 - [ ] Reading PDFs with highlights
 - [ ] Sync between devices
 - [ ] A phone app
-- [ ] A tested and signed Windows version
+- [ ] A signed Windows version
 
 What has changed so far is in the [changelog](CHANGELOG.md) (German).
 

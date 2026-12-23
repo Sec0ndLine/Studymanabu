@@ -16,7 +16,7 @@ You need Node.js 22.13 or newer and nothing from npm.
 ```sh
 git clone https://github.com/Sec0ndLine/Studymanabu.git
 cd Studymanabu
-node server.js --open --data ~/studymanabu-test   # never test with your own study data
+node server.js --open --data ~/lorecraft-test   # never test with your own study data
 ```
 
 Change a file in `public/`, reload the browser, done.

@@ -52,7 +52,7 @@ test('server stores ops and returns them, keeps the AI key private, rejects fore
 
     r = await s.get('/');
     assert.equal(r.status, 200);
-    assert.match(await r.text(), /Studymanabu/);
+    assert.match(await r.text(), /LoreCraft/);
 
     // a second start on the same port detects the running instance and exits cleanly
     const port = new URL(s.url).port;
@@ -92,7 +92,7 @@ test('browser login: a code works once and sets a protected cookie', async () =>
   } finally { s.stop(); }
 });
 
-test('a foreign program on the port is not mistaken for Studymanabu and never gets the key', async () => {
+test('a foreign program on the port is not mistaken for LoreCraft and never gets the key', async () => {
   const seen = [];
   const fake = http.createServer((q, r) => { seen.push(JSON.stringify(q.headers)); r.setHeader('content-type', 'application/json'); r.end('{"app":"studycraft","proof":"gelogen","ready":true}'); });
   await new Promise((r) => fake.listen(0, '127.0.0.1', r));

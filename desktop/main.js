@@ -1,5 +1,5 @@
-// Studymanabu als eigenständige Desktop-App (Electron).
-// Startet den unveränderten Studymanabu-Server unsichtbar im Hintergrund (mit der in Electron
+// LoreCraft als eigenständige Desktop-App (Electron).
+// Startet den unveränderten LoreCraft-Server unsichtbar im Hintergrund (mit der in Electron
 // eingebauten Node-Laufzeit) und zeigt die Oberfläche in einem eigenen Fenster.
 // Daten bleiben, wo sie immer waren: ~/.local/share/studycraft (bzw. --data / MERKBAUM_DATA).
 
@@ -34,7 +34,7 @@ function startServer(timeoutMs = 20000) {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
   });
-  // Läuft Studymanabu schon (z. B. alte Browser-Version), prüft der Server, ob es wirklich Studymanabu
+  // Läuft LoreCraft schon (z. B. alte Browser-Version), prüft der Server, ob es wirklich LoreCraft
   // ist, meldet den Schlüssel und beendet sich. Die App nutzt dann die laufende Instanz.
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(null), timeoutMs);
@@ -51,7 +51,7 @@ function createWindow() {
     height: 900,
     minWidth: 800,
     minHeight: 520,
-    title: 'Studymanabu',
+    title: 'LoreCraft',
     backgroundColor: '#1a1418',
     icon: path.join(serverDir(), 'public', 'icon-512.png'),
     autoHideMenuBar: true,
@@ -66,7 +66,7 @@ function createWindow() {
 
 function errorPage(text) {
   const html = `<body style="background:#1a1418;color:#eee;font:15px sans-serif;padding:40px">
-    <h2>Studymanabu konnte nicht starten</h2><p>${text}</p></body>`;
+    <h2>LoreCraft konnte nicht starten</h2><p>${text}</p></body>`;
   win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
   win.show();
 }
@@ -93,7 +93,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
-    // Kamera/Mikrofon, Zwischenablage, Vollbild nur für Studymanabu selbst erlauben
+    // Kamera/Mikrofon, Zwischenablage, Vollbild nur für LoreCraft selbst erlauben
     const allowed = new Set(['media', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen', 'notifications']);
     session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => {
       cb(allowed.has(perm) && own(details.requestingUrl || ''));

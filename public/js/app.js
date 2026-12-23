@@ -4,7 +4,9 @@ import { begin, chooseLanguage } from './start.js';
 import {enterStudy,installClock,stopStudy} from './miniTime.js'
 import {installPause} from './pauseHelper.js'
 import {studio,pages,newJournal,germanWords} from './studio.js';
-// Studymanabu app shell: routing, sidebar, search, settings and wiring of the views.
+import { boards } from './boardsPage.js';
+import { introduction } from './einfuehrung.js';
+// LoreCraft app shell: routing, sidebar, search, settings and wiring of the views.
 
 import * as S from './store.js';
 import { inApp, saveFile, onClose } from './net.js';
@@ -15,6 +17,7 @@ import { mountReview } from './review.js';
 import { enterView, fadeAway, growRings, rollNumber, unfold } from './motion.js';
 import { scopeName } from './homes.js';
 import { mountFlashcards, showCards, TABS } from './flashcards.js';
+import { openAnkiImport, watchAnkiDrop } from './ankiUI.js';
 import { cardDialog, deckDialog, deckColor, deckMenu, privateItem, undoToast } from './cardui.js';
 import { migrate } from './decks.js';
 import * as AV from './aiview.js';
@@ -49,6 +52,7 @@ const app = {
   },
   review(scope) { go(scope ? `#/review/${scope}` : '#/review'); },
   aiCards(src) { aiCardsDialog(app, src); },
+  importAnki(file) { openAnkiImport(app, file); },
   settings(tab) { openSettings(tab); },
   context() {
     if (!current) return { kind: null };
@@ -70,8 +74,14 @@ const app = {
   pickNode(cb) { openPalette({ pick: cb }); },
   search(q) { openPalette({ query: q }); },
   newDoc(kind) { newDoc(kind); },
+  /** Das Menü eines Dokuments oder Canvas wie in der Seitenleiste. */
+  itemMenu(id, x, y) {
+    const row = document.querySelector(`#tree .tree-item[data-id="${CSS.escape(id)}"]`);
+    if (row) row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    else menu(x, y, [{ label: _t('Öffnen'), run: () => app.open(id) }]);
+  },
   /** Neu zeichnen, wenn ein Dialog die offene Übersicht verändert hat. */
-  refresh() { drawTree(); if (['home', 'cards'].includes(current?.kind)) route(); },
+  refresh() { drawTree(); if (['home', 'cards', 'boards'].includes(current?.kind)) route(); },
   tutor: null,
 };
 app.tutor = createTutor(app);
@@ -90,7 +100,8 @@ window.addEventListener('hashchange', route);
 function route() {
   stopStudy()
   const opts = pendingRouteOpts; pendingRouteOpts = {};
-  const [, kind, id] = location.hash.match(/^#\/(\w+)\/?([\w:-]*)/) || [];
+  let [, kind, id] = location.hash.match(/^#\/(\w+)\/?([\w:-]*)/) || [];
+  kind ||= S.settings.startPage; // ohne Ziel beginnt die App dort, wo du es möchtest
   // clear `current` first: destroy() may save settings, and change listeners must not see the old view
   const old = current;
   current = null;
@@ -151,13 +162,13 @@ function drawCrumbs() {
   if (Object.hasOwn(pages,current.kind)) {
     // Die Lasche links zeigt die Seite schon an. Der Name erscheint nur, wenn die Leiste verborgen ist.
     box.append(h('span', { class: 'crumb cur page' }, t(pages[current.kind])));
-    document.title = t(pages[current.kind])+' · Studymanabu'; return;
+    document.title = t(pages[current.kind])+' · LoreCraft'; return;
   }
-  if (current.kind === 'cards') { box.append(h('span', { class: 'crumb cur page' }, t('Karteikarten'))); document.title = _t('Karteikarten · Studymanabu'); return; }
+  if (current.kind === 'cards') { box.append(h('span', { class: 'crumb cur page' }, t('Karteikarten'))); document.title = _t('Karteikarten · LoreCraft'); return; }
   if (current.kind === 'review') {
     const label = !current.id ? _t('Alle Karten') : current.id === '_new' ? _t('Neue Karten') : current.id === KB.NO_DECK ? _t('Ohne Stapel') : current.id.startsWith('exam:') ? _t('Prüfung') : scopeName(current.id) || KB.titleOf(current.id);
     box.append(h('a', { href: '#/cards', class: 'crumb' }, h('span', { class: 'ic', html: symbol('cards', 15) }), h('span', { class: 't' }, _t('Karteikarten'))), h('span', { class: 'crumb-sep', html: icons.chevron }), h('span', { class: 'crumb cur' }, h('span', { class: 't' }, _T`Üben: ${label}`)));
-    document.title = _t('Üben · Studymanabu');
+    document.title = _t('Üben · LoreCraft');
     return;
   }
   const n = S.nodes.get(current.id);
@@ -175,7 +186,7 @@ function drawCrumbs() {
   }
   const board = current.kind === 'board' || n.kind === 'board';
   box.append(h('span', { class: 'crumb cur' }, h('span', { class: 'ic ' + (board ? 'ic-board' : 'ic-doc'), html: symbol(board ? 'board' : 'doc', 15) }), h('span', { class: 't' }, KB.titleOf(n.id))));
-  document.title = `${KB.titleOf(n.id)} · Studymanabu`;
+  document.title = `${KB.titleOf(n.id)} · LoreCraft`;
 }
 
 function docMenu(e, id) {
@@ -555,7 +566,7 @@ treeEl.addEventListener('drop', (e) => {
 document.addEventListener('dragend', () => { treeEl.classList.remove('drop-root'); for (const el of treeEl.querySelectorAll('.drop-before, .drop-in')) el.classList.remove('drop-before', 'drop-in'); });
 
 function updateNav() {
-  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===current?.kind));
+  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===(current?.kind==='board'?'boards':current?.kind)));
   const now = Date.now(), due = KB.studyQueue(now).due.length, fresh = KB.dueCount(now) - due, badge = $('#dueBadge');
   badge.textContent = due ? String(due) : fresh ? '+' + fresh : '';
   badge.classList.toggle('fresh', !due);
@@ -576,9 +587,11 @@ function drawSide() {
   for (const el of document.querySelectorAll('[data-tt]')) { el.title = t(el.dataset.tt); el.setAttribute('aria-label', el.title); }
   $('#searchBtn').title = t('Suchen (Strg+K)');
   $('#tutorBtn').title = t('KI-Tutor (Strg+J)'); $('#tutorBtn').setAttribute('aria-label', t('KI-Tutor'));
+  const first = S.settings.startPage === 'boards' ? '#navBoards' : '#navReview'; // was dir wichtig ist, steht gleich unter „Heute“
+  if ($('.nav [data-page=home]').nextElementSibling !== $(first)) $('.nav [data-page=home]').after($(first));
   $('.nav-extra [data-page=words]').hidden = !germanWords();
   $('#moreBtn .peek').innerHTML = ['kana', ...(germanWords() ? ['words'] : []), 'album'].map((k) => symbol(k, 15, 1.6)).join('');
-  $('#brand').title = 'Studymanabu ' + (S.meta.version || '');
+  $('#brand').title = 'LoreCraft ' + (S.meta.version || '');
   const here = EXTRA.includes(current?.kind), more = here || !!S.settings.navMore;
   $('#moreNav').hidden = !more; $('#moreBtn').setAttribute('aria-expanded', String(more));
   $('#moreBtn').classList.toggle('open', more); $('#moreBtn').disabled = here;
@@ -620,6 +633,29 @@ const filterMenu = () => [
     { label: t('Alphabetisch (A–Z)'), on: treeSortAlpha(), run: () => { S.setSetting('treeSort', 'alpha'); drawTree(); } },
     { label: t('Eigene Reihenfolge (ziehen)'), on: !treeSortAlpha(), run: () => { S.setSetting('treeSort', 'manual'); drawTree(); } }]),
 ];
+// Rechtsklick auf einen Bereich der Leiste legt dort gleich etwas an
+const afterDeck = () => { S.setSetting('sideTab', 'decks'); drawSide(); app.refresh(); };
+const cardsMenu = () => [
+  { label: t('Neue Karteikarte'), icon: symbol('cards', 16), run: () => cardDialog({ after: app.refresh }) },
+  { label: t('Neuer Stapel'), icon: symbol('library', 16), run: () => deckDialog(null, afterDeck) },
+  '-',
+  { label: t('Jetzt üben'), icon: symbol('play', 16), run: () => app.review(null) },
+  { label: t('Alle Karten ansehen'), run: () => go('#/cards/table') },
+  '-',
+  { label: t('Aus Anki importieren …'), run: () => app.importAnki() },
+];
+const boardsMenu = () => [
+  { label: t('Neues Canvas'), icon: symbol('board', 16), run: () => newDoc('board') },
+  ...(boards().length ? [{ section: t('Zuletzt benutzt') }, ...boards().slice(0, 6).map((n) => ({ label: KB.titleOf(n.id), run: () => app.open(n.id) }))] : []),
+];
+const filesMenu = () => [
+  { label: t('Neue Notiz'), icon: symbol('doc', 16), run: () => newDoc('doc') },
+  { label: t('Neues Canvas'), icon: symbol('board', 16), run: () => newDoc('board') },
+  { label: t('Neuer Ordner'), icon: symbol('folderplus', 16), run: () => newFolder(null) },
+];
+for (const [el, items] of [['#navReview', cardsMenu], ['#tabDecks', cardsMenu], ['#navBoards', boardsMenu], ['.nav [data-page=library]', filesMenu], ['#tabDocs', filesMenu]])
+  $(el).addEventListener('contextmenu', (e) => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); menu(e.clientX || r.left + 40, e.clientY || r.bottom, items(), { focus: !e.clientX }); });
+$('#standDecks').addEventListener('contextmenu', (e) => { if (e.target.closest('.tree-item')) return; e.preventDefault(); menu(e.clientX, e.clientY, cardsMenu()); });
 $('#newBtn').onclick = (e) => dropMenu(e.currentTarget, newMenu());
 $('#filterBtn').onclick = (e) => { const items = filterMenu(); if (items.length) dropMenu(e.currentTarget, items); else toast(t('Hier gibt es noch nichts zu filtern.')); };
 $('#moreBtn').onclick = () => { S.setSetting('navMore', !S.settings.navMore); drawSide(); };
@@ -683,9 +719,11 @@ function openPalette(opts = {}) {
     { label: _t('Karteikarten: Tabelle'), run: () => go('#/cards/table') },
     { label: _t('Karteikarten: Statistik'), run: () => go('#/cards/stats') },
     { label: _t('Karteikarten: Prüfungen'), run: () => go('#/cards/exams') },
+    { label: _t('Aus Anki importieren …'), run: () => app.importAnki() },
     { label: _t('Jetzt üben'), run: () => app.review(null) },
     { label: _t('KI-Tutor öffnen'), run: () => app.tutor.open() },
     { label: _t('Einstellungen'), run: () => openSettings() },
+    { label: _t('Einführung starten'), run: startIntro },
   ];
   function paint() {
     const q = input.value.trim();
@@ -744,14 +782,15 @@ function pickFrom(title, items, cb) {
 }
 
 // ---------- settings ----------
+function startIntro() { introduction(app, () => { drawSide(); drawTree(); if (current?.kind !== 'review') route(); }); }
 function openSettings(tab) {
-  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown });
+  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown, intro: startIntro, importAnki: () => app.importAnki() });
 }
 
 function exportMarkdown() {
   const parts = [...KB.topLevel(), ...KB.decks()].map((n) => KB.outlineText(n.id, 5e6));
   const blob = new Blob([parts.join('\n\n')], { type: 'text/markdown' });
-  saveFile(`studymanabu-${new Date().toISOString().slice(0, 10)}.md`, blob).then((place) => { if (place) toast(t('Gespeichert: {f}', { f: place })); }).catch((e) => toast(t(String(e?.message || e)), { error: true }));
+  saveFile(`lorecraft-${new Date().toISOString().slice(0, 10)}.md`, blob).then((place) => { if (place) toast(t('Gespeichert: {f}', { f: place })); }).catch((e) => toast(t(String(e?.message || e)), { error: true }));
 }
 
 function applyTheme() {
@@ -779,7 +818,7 @@ function updateSaveState() {
     el.replaceChildren(st === 'error' ? word : h('span', { class: 'sr', html: '' }, word), st === 'saved' ? h('i', { html: symbol('check', 15, 2) }) : st === 'saving' ? h('i', { class: 'saving-dot' }) : '');
   }
   el.classList.toggle('error', st === 'error');
-  el.title = st === 'error' ? t('Fehler: {e}. Studymanabu versucht es weiter.', { e: S.saveState.error }) : `${word}. ${t('Alles wird automatisch auf diesem Rechner gespeichert.')}`;
+  el.title = st === 'error' ? t('Fehler: {e}. LoreCraft versucht es weiter.', { e: S.saveState.error }) : `${word}. ${t('Alles wird automatisch auf diesem Rechner gespeichert.')}`;
 }
 let treeTimer = 0, lsTimer = 0;
 S.onChange((info) => {
@@ -803,7 +842,7 @@ setInterval(updateNav, 60000);
   } catch (e) {
     // Ohne Daten ist die gewählte Sprache nicht bekannt: dann gilt die des Rechners
     S.settings.lang ??= /^de\b/i.test(navigator.language || '') ? 'de' : 'en';
-    view.append(h('div', { class: 'review-done' }, h('h2', {}, _t('Studymanabu-Server nicht erreichbar')), h('p', {}, e.message)));
+    view.append(h('div', { class: 'review-done' }, h('h2', {}, _t('LoreCraft-Server nicht erreichbar')), h('p', {}, e.message)));
     return;
   }
   applyTheme();
@@ -815,7 +854,8 @@ setInterval(updateNav, 60000);
   installPause();
   updateSaveState();
   route();
+  watchAnkiDrop(app);
   setTimeout(() => maybeShowWhatsNew(openSettings), 600);
-  if (brandNew) setTimeout(firstStart, 700, (v) => { chooseLanguage(v); route(); });
+  if (brandNew) setTimeout(firstStart, 700, (v) => { chooseLanguage(v); route(); }, startIntro);
   resumeAchievements();
 })();

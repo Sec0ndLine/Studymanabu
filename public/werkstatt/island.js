@@ -51,7 +51,7 @@ export function village(view,state,save,title,demo,talks={}){
   kill();kill=()=>{}
   const count=available(state)
   const current=active()
-  const header=box('havenHead',box('',small('STUDYMANABU   /   '+s.roster.length+' MINIS'),h('h1',{},_t('Sammelbuch'))),box('havenRow',btn(_t('Blick in die Zukunft'),()=>{dialog=future(s.roster,current,title)}),btn(_t('Karten fusionieren'),()=>{dialog=fusionTable(state,save,born)})))
+  const header=box('havenHead',box('',small('LORECRAFT   /   '+s.roster.length+' MINIS'),h('h1',{},_t('Sammelbuch'))),box('havenRow',btn(_t('Blick in die Zukunft'),()=>{dialog=future(s.roster,current,title)}),btn(_t('Karten fusionieren'),()=>{dialog=fusionTable(state,save,born)})))
   el.replaceChildren(header)
   if(demo)el.append(box('havenDemo',small(_t('DEMO · JE 5 ANTWORTEN UND 5 MINUTEN')),...[_t('Japanisch'),_t('Geschichte'),_t('Biologie')].map(name=>btn(name+' +5',()=>{demo(name);render()}))))
   // The counter starts where it was last seen and rolls up to what studying has added since.

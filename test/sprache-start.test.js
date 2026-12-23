@@ -40,7 +40,7 @@ test('Startsprache: leer, schon benutzt, selbst gewählt, alte Sicherung', async
   const s = await server();
   try {
     assert.equal(await open(), true); assert.equal(lang(), 'en');
-    assert.ok(all().includes('Welcome to Studymanabu') && all().includes('My study canvas'));
+    assert.ok(all().includes('Welcome to LoreCraft') && all().includes('My study canvas'));
     assert.ok([...S.nodes.values()].some((n) => n.text.includes('[[My study canvas]]')), 'der Verweis im Beispiel trifft den Titel');
     assert.equal(await open(), false, 'beim zweiten Mal ist nichts mehr neu'); assert.equal(lang(), 'en');
 
@@ -65,7 +65,7 @@ test('Startsprache: leer, schon benutzt, selbst gewählt, alte Sicherung', async
     // Jemand hat schon gewählt, bevor es Notizen gab
     await wipe(s.post);
     await s.post('/api/ops', { ops: [{ t: 's', k: 'seeded', v: null }, { t: 's', k: 'lang', v: 'de' }] });
-    assert.equal(await open(), true); assert.equal(lang(), 'de'); assert.ok(all().includes('Willkommen bei Studymanabu'));
+    assert.equal(await open(), true); assert.equal(lang(), 'de'); assert.ok(all().includes('Willkommen bei LoreCraft'));
   } finally { await S.flush(); s.stop(); }
 });
 
@@ -82,6 +82,6 @@ test('Beim ersten Start wechseln: unberührte Beispiele ziehen mit um, eigene Te
     assert.ok(all().includes('My own title') && all().includes('Mein Lern-Canvas'));
     assert.ok([...S.items.values()].some((it) => it.title === 'Biologie'));
     chooseLanguage('en');
-    assert.ok(all().includes('Welcome to Studymanabu') && all().includes('My own title'));
+    assert.ok(all().includes('Welcome to LoreCraft') && all().includes('My own title'));
   } finally { await S.flush(); s.stop(); }
 });

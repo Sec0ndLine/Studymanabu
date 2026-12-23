@@ -4,7 +4,11 @@
 
 import { t as _t, T as _T } from './i18n.js';
 import * as S from './store.js';
-import { h, menu, confirmBox } from './ui.js';
+import { h, menu, confirmBox, toast } from './ui.js';
+import { homeDoor } from './miniHome.js';
+import { boardQuest, markAsked, questMark, questsOn, questWords } from './miniQuest.js';
+import { emote, OWN, ownLife } from './miniIdle.js';
+import { chase, throwBall, toyOn } from './miniBall.js';
 import { t } from './i18n.js';
 import { toScreen, toWorld } from './camera.js';
 import { activeMini } from './miniTime.js';
@@ -17,7 +21,7 @@ import { painter, feeling } from '../werkstatt/crowd.js';
 import { form } from '../werkstatt/progress.js';
 import { classOf } from '../werkstatt/genes.js';
 import { isSword, take, held } from '../werkstatt/sword.js';
-import { carry, strike } from './miniActs.js';
+import { carry, puff, strike } from './miniActs.js';
 import { gapeAt, hopOf, isSoft, pace } from './miniMoves.js';
 import { awayOf } from './miniKinds.js';
 
@@ -36,6 +40,10 @@ export function companion(root, board) {
   let pos = null, goal = null, step = 0, speed = 0, jump = -1e9, gaze = [0, 0], moving = false, lastFocus = null, wrote = false;
   let restUntil = 0, talkAt = performance.now() + 12000, hideAt = 0, typedAt = 0, checked = 0, placed = '';
   let fresh = [], retry = [], said = [], loading = false, thinking = false, blockedUntil = 0, seen = '';
+  const mark = questMark(el, () => quest()), life = ownLife(el, () => reduced.matches), kicks = {};
+  let questAt = 0, task = null, playing = false;
+  el.addEventListener('pointermove', (e) => { if (!drag) life.stroke(e); }); el.addEventListener('pointerleave', () => life.leave());
+  const offQuest = S.onChange((info) => { if (info.source !== 'save') questAt = Math.min(questAt, performance.now() + 1200); });
   let growing = false, mouse = null, mouseAt = -1e9, activeAt = performance.now(), drag = null, dragged = false, sway = null, visit = null, act = null, prop = '', propUntil = 0, joyUntil = 0;
 
   const keep = (e) => { if (!e.target.closest('input')) e.preventDefault(); };  // a click on the pet must not end writing in a note
@@ -59,16 +67,18 @@ export function companion(root, board) {
     const spots = [[.08, .86], [.92, .86], [.08, .5], [.92, .5], [.5, .9], [.3, .9], [.7, .9]].map(([x, y]) => inside([v.W * x, v.H * y], v));
     return spots.find((p) => free(p) && !taken.some((q) => p[0] + 50 > q.x && p[0] - 50 < q.x + q.w && p[1] > q.y && p[1] - SIZE < q.y + q.h)) || spots[0];
   }
+  const door = homeDoor(root);
   el.addEventListener('pointerdown', (e) => { if (e.button === 0 && pos) drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
   const dragMove = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; drag.on = true; hush(); el.classList.add('carried'); }
     const b = root.getBoundingClientRect(), [x, y] = toWorld(board.view().cam, e.clientX - b.left, e.clientY - b.top + 58); // it hangs from its head
-    pos = { x, y }; goal = null;
+    pos = { x, y }; goal = null; door.at(e.clientX, e.clientY);
   };
   const dragEnd = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.on) { dragged = true; setTimeout(() => { dragged = false; }); if (e.type === 'pointerup') setSeat({ ...pos, sit: true }); jump = performance.now(); el.classList.remove('carried'); }
+    const home = door.close();
+    if (drag.on) { dragged = true; setTimeout(() => { dragged = false; }); if (e.type === 'pointerup' && home) goHome(); else if (e.type === 'pointerup') setSeat({ ...pos, sit: true }); jump = performance.now(); el.classList.remove('carried'); }
     drag = null;
   };
   addEventListener('pointermove', dragMove, true); addEventListener('pointerup', dragEnd, true); addEventListener('pointercancel', dragEnd, true);
@@ -97,13 +107,15 @@ export function companion(root, board) {
     }
     if (key === look) { pet = k; return; }
     look = key; pet = k; art = k ? painter(k, SIZE, reduced.matches) : null; sway = k ? carry(art.canvas, isSoft(k)) : null;
-    el.replaceChildren(...(art ? [art.canvas] : []));
+    el.replaceChildren(...(art ? [art.canvas, mark.el] : [])); if (k) life.dress(k, art);
     if (k) { el.title = k.name + (k.subject ? ' · ' + t('Geist dieses Canvas') : ''); el.setAttribute('aria-label', t('{x}: etwas fragen lassen', { x: k.name })); }
     if (!k) hush();
   }
 
   // ---------- where to go (screen points; feet) ----------
-  const bars = () => [...root.querySelectorAll('.minimap, .zoombar, .navpanel')].filter((b) => !b.hidden).map((b) => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }));
+  const findBars = () => [...root.querySelectorAll('.minimap, .zoombar, .navpanel')].filter((b) => !b.hidden).map((b) => ({ x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }));
+  let seenBars = [], barsAt = -1e9; // asked in every picture and for every note: looking them up each time forces a layout
+  const bars = () => { const now = performance.now(); if (now - barsAt > 200) { barsAt = now; seenBars = findBars(); } return seenBars; };
   const inside = ([x, y], { W, H }) => [clamp(x, 52, Math.max(52, W - 52)), clamp(y, 96, Math.max(96, H - 92))];
   const free = ([x, y]) => !bars().some((b) => x + 40 > b.x && x - 40 < b.x + b.w && y > b.y && y - SIZE < b.y + b.h);
   function target(v) {
@@ -135,11 +147,14 @@ export function companion(root, board) {
     let [x, y] = toScreen(v.cam, pos.x, pos.y);
     // Left behind by the view: come running in from the edge.
     const gone = x < -50 || x > v.W + 50 || y < -10 || y > v.H + SIZE;
-    if (seat && !drag?.on) { // on its place it stays there, wherever the view goes
+    const toy = reduced.matches || drag?.on || writes || !say.hidden || held() === pet?.seed ? null : chase(toyOn(root), pos, v.cam.z, now, kicks);
+    if (toy) { playing = true; goal = toy.goal; restUntil = now + 5000; if (toy.kick) { toyOn(root).kick(); jump = now; joyUntil = now + 1200; if (toyOn(root).kicks % 3 === 1) emote(el, 'star'); } }
+    else if (playing) { playing = false; goal = null; }
+    if (seat && !drag?.on && !toy) { // on its place it stays there, wherever the view goes
       goal = { x: seat.x, y: seat.y };
       const [sx, sy] = toScreen(v.cam, seat.x, seat.y);
       if (gone || sx < -60 || sx > v.W + 60 || sy < -20 || sy > v.H + SIZE) { x = sx; y = sy; }
-    } else if (gone && !drag) {
+    } else if (gone && !drag && !toy) {
       x = clamp(x, -46, v.W + 46); y = clamp(y, 40, v.H + 60);
       if (!goal?.beside) wander(v);
     }
@@ -148,7 +163,7 @@ export function companion(root, board) {
     if (seat) lastFocus = id;
     else if (id !== lastFocus) { lastFocus = id; if (id && board.rect(id)) { goal = { item: id, beside: true }; restUntil = 0; } else if (goal?.beside) restUntil = now + 6000; }
     const talking = !say.hidden;
-    if (!seat && !drag && !talking && !goal?.beside) {
+    if (!seat && !drag && !talking && !goal?.beside && !toy) {
       if (S.settings.miniPetFollow && mouse && !writes && now - mouseAt > 900 && now - mouseAt < 20000) { if (Math.hypot(mouse[0] - x, mouse[1] - y) > 130) { const [gx, gy] = toWorld(v.cam, ...inside([mouse[0] + (x < mouse[0] ? -62 : 62), mouse[1] + 30], v)); goal = { x: gx, y: gy }; } }
       else if (!moving && (now > restUntil || !free([x, y]))) { wander(v); restUntil = now + 14000 + Math.random() * 16000; } // never behind the small map
     }
@@ -158,7 +173,7 @@ export function companion(root, board) {
       const dx = to[0] - x, dy = to[1] - y, d = Math.hypot(dx, dy);
       if (reduced.matches || d < 2) { [x, y] = to; }
       else {
-        const go = Math.min(d, (speed = pace(speed, d > 320 ? 300 : 110, d, dt)) * dt);
+        const go = Math.min(d, (speed = pace(speed, toy ? 340 : d > 320 ? 300 : 110, d, dt)) * dt);
         x += dx / d * go; y += dy / d * go; step += go; moving = d > 4;
         gaze = [clamp(Math.round(dx / 30), -3, 3), clamp(Math.round(dy / 60), -2, 2)];
       }
@@ -190,6 +205,25 @@ export function companion(root, board) {
     if (!say.hidden) return '';
     if (now > propUntil) { prop = ['read', 'read', 'read', 'tea', 'lens', '', ''][Math.floor(Math.random() * 7)]; propUntil = now + 16000 + Math.random() * 14000; }
     return prop;
+  }
+
+  // ---------- quests ----------
+  function seeQuest(now) {
+    if (now < questAt) return;
+    questAt = now + 20000;
+    task = questsOn() && pet ? boardQuest(board.boardId) : null;
+    mark.set(task);
+  }
+  function quest() {
+    questAt = 0; seeQuest(performance.now());
+    if (!task) return;
+    const q = task, w = questWords(q), now = performance.now();
+    jump = now;
+    bubble({ lead: w.lead, text: w.text, foot: [btn(w.yes, () => {
+      hush();
+      if (q.kind === 'due') { board.app.review(board.boardId); return; }
+      markAsked(board.boardId); questAt = 0; talk(true);
+    }, 'main'), btn('Später', hush)] }, now + 45000);
   }
 
   // ---------- talking ----------
@@ -348,7 +382,10 @@ export function companion(root, board) {
       { label: t('Frag mich etwas'), run: () => talk(true) },
       { label: t('Lokale KI fragen'), run: () => { S.setSetting('miniPetAI', true); think(true); } },
       isSword(pet) ? { label: t('Aufheben (E)'), run: () => { hush(); take(pet, art.canvas); } } : null,
+      ...(reduced.matches ? [] : [{ label: t('Ball spielen'), run: () => { hush(); throwBall(root, board.view, toScreen(board.view().cam, pos.x, pos.y)); } },
+        { label: t('Kunststück zeigen'), run: () => { hush(); life.play(OWN[Math.floor(Math.random() * OWN.length)]); } }]),
       '-',
+      { label: t('Nach Hause schicken'), run: goHome },
       sits() ? { label: t('Wieder mitlaufen'), run: () => { setSeat({ sit: false }); goal = null; restUntil = 0; } } : { label: t('Auf seinen Platz schicken'), run: sendToSeat },
       { label: t('Der Maus nachlaufen'), on: !!S.settings.miniPetFollow, run: () => { S.setSetting('miniPetFollow', !S.settings.miniPetFollow); if (S.settings.miniPetFollow && sits()) setSeat({ sit: false }); } },
       '-',
@@ -358,10 +395,15 @@ export function companion(root, board) {
       { label: t('Von selbst reden'), on: talks(), run: () => { S.setSetting('miniPetTalk', !talks()); hush(); } },
       { label: t('Lokale KI nutzen'), on: thinks(), run: () => { S.setSetting('miniPetAI', !thinks()); fresh = []; } },
       { label: t('Anderes Mini wählen'), run: () => { location.hash = '#/inseln'; } },
-      { label: t('Nach Hause schicken'), run: () => toggle() },
     ].filter(Boolean));
   });
   function toggle() { S.setSetting('miniPet', !on()); look = '?'; checked = 0; }
+  function goHome() {
+    const name = pet?.name || 'Mini';
+    if (!reduced.matches && pos && pet) puff(root, toScreen(board.view().cam, pos.x, pos.y), pet.akzent || '#f7d8a1');
+    if (on()) toggle();
+    toast(t('{x} ist zu Hause', { x: name }), { ms: 6000, action: { label: t('Zurückholen'), run: () => { if (!on()) toggle(); } } });
+  }
   /** Cuts cards that were just deleted. False when it is not here. shots: miniActs.snapshot() */
   function cut(shots) {
     if (!pet || !pos || el.hidden || drag?.on || held() === pet.seed) return false;
@@ -383,13 +425,17 @@ export function companion(root, board) {
     const ready = board.calm(), away2 = held() === pet.seed, seated = sits() && !moving && !drag?.on;
     el.classList.toggle('busy', !ready); el.classList.toggle('taken', away2); el.classList.toggle('grab', say.hidden && canGrab());
     const asleep = now - activeAt > 240000 && say.hidden;
-    box.tick(now);
-    art.paint(now, { gape: gapeAt(visit?.open, now), gaze, jump, mood: thinking ? 4 : asleep ? 2 : now < joyUntil ? 1 : feeling(pet.record), only: away2 ? 'ground' : seated ? '' : 'free', talk: box.talking(), prop: away2 || asleep || visit ? '' : busy(now), arms: drag?.on ? 'flail' : visit ? 'up' : '' });
+    box.tick(now); seeQuest(now); el.classList.toggle('speaking', !say.hidden);
+    const quietly = !moving && !drag?.on && !visit && !away2 && !asleep && say.hidden && !board.typing();
+    if (quietly) life.idle(now); else { if (life.busy(now) && (moving || drag?.on || visit)) life.stop(); life.later(2500); }
+    const face = away2 ? null : life.face(now);
+    art.paint(now, { gape: gapeAt(visit?.open, now), gaze, jump, mood: thinking ? 4 : asleep ? 2 : now < joyUntil ? 1 : feeling(pet.record), only: away2 ? 'ground' : seated ? '' : 'free', talk: box.talking(), prop: away2 || asleep || visit || face ? '' : busy(now), arms: drag?.on ? 'flail' : visit ? 'up' : '', ...face });
+    mark.place(now);
     if (!say.hidden && now > hideAt) { if (say.matches(':hover, :focus-within')) hideAt = now + 4000; else hush(); }
     if (say.hidden && !sits() && !asleep && !away2 && talks() && now > talkAt && ready && !board.typing() && now - typedAt > 6000 && document.hasFocus() && !document.querySelector('.modal-back, dialog[open], .menu')) {
       talkAt = now + 60000; if (board.items().length) talk(false);
     }
   }
   raf = requestAnimationFrame(tick);
-  return { on, toggle, cut, stop: () => act?.stop(), recheck: () => { checked = 0; }, spot: (seed) => (pet?.seed === seed && pos && !el.hidden ? { ...pos } : null), destroy() { dead = true; act?.stop(); cancelAnimationFrame(raf); root.removeEventListener('keydown', typed, true); root.removeEventListener('pointermove', follow, true); removeEventListener('keydown', grab, true); removeEventListener('pointermove', dragMove, true); removeEventListener('pointerup', dragEnd, true); removeEventListener('pointercancel', dragEnd, true); el.remove(); say.remove(); } };
+  return { on, toggle, cut, stop: () => act?.stop(), recheck: () => { checked = 0; }, spot: (seed) => (pet?.seed === seed && pos && !el.hidden ? { ...pos } : null), destroy() { dead = true; door.close(); offQuest(); toyOn(root)?.end(); act?.stop(); cancelAnimationFrame(raf); root.removeEventListener('keydown', typed, true); root.removeEventListener('pointermove', follow, true); removeEventListener('keydown', grab, true); removeEventListener('pointermove', dragMove, true); removeEventListener('pointerup', dragEnd, true); removeEventListener('pointercancel', dragEnd, true); el.remove(); say.remove(); } };
 }

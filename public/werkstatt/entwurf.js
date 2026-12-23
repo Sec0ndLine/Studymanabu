@@ -11,7 +11,7 @@ const slots=Object.keys(SLOT)
 /** Every combination of places has its own short line, so a small model sees what is free. */
 const line=body=>{const a=about(body),full=s=>a.fits[s].length>=SLOT[s].length-2
  return `- ${body} (${say(a.name,BODIES[body])[1]}): ${slots.filter(s=>a.fits[s]).map(s=>full(s)?s:`${s}[${a.fits[s].join(' ')}]`).join(', ')||say('nichts','nothing')}${a.has.length?` | ${say('hat schon','already has')}: ${a.has.join(' ')}`:''}`}
-export const designPrompt=()=>say(`Du entwirfst kleine Pixel-Geister für die Lern-App Studymanabu. Du zeichnest nicht selbst. Du wählst Bausteine aus festen Listen, das Programm zeichnet daraus den Geist.
+export const designPrompt=()=>say(`Du entwirfst kleine Pixel-Geister für die Lern-App LoreCraft. Du zeichnest nicht selbst. Du wählst Bausteine aus festen Listen, das Programm zeichnet daraus den Geist.
 
 ANTWORT
 Antworte mit genau einem JSON-Objekt. Kein Text davor oder danach, keine Erklärung, kein Markdown.
@@ -54,7 +54,7 @@ Wunsch: ein schläfriger Eisritter
 
 Wunsch: eine freche Katze, die gern liest
 {"name":"Mimsi","body":"cat","world":"studierstube","ears":"","top":"","back":"","tail":"","hand":"openbook","skin":"tabby","face":"glasses","neck":"bowtie","feet":"","air":"","color":"#e8a04e","accent":"#4f8fb8","eye":4,"mouth":5,"tall":0,"broad":0,"mad":false,"white":false}`,
-`You design little pixel ghosts for the study app Studymanabu. You do not draw anything yourself. You pick parts from fixed lists and the program draws the ghost from them.
+`You design little pixel ghosts for the study app LoreCraft. You do not draw anything yourself. You pick parts from fixed lists and the program draws the ghost from them.
 
 ANSWER
 Answer with exactly one JSON object. No text before or after it, no explanation, no Markdown.

@@ -83,7 +83,7 @@ The browser version for developers (`node server.js`) does open a port, but only
 
 - **The data is not encrypted.** If somebody else can use your account or take your disk, they can read your notes. Encrypting the whole disk helps.
 - **Other programs** that run under your account can read the data folder.
-- **The Windows installer is not signed** and has never been tested on a real Windows computer.
+- **The Windows installer is not signed.** Windows cannot tell you who made it and shows a warning.
 - Nobody outside the project has checked the code. You can: it is all here.
 
 Found a problem? Please [report it privately](../.github/SECURITY.md). The rules for the code are in [SICHERHEIT.md](SICHERHEIT.md) (German).

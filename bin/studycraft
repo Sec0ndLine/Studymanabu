@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
-# Start Studymanabu in its own app window (Chromium/Chrome/Brave/Edge, otherwise the default browser).
-# If Studymanabu is already running, this only opens a window. Extra arguments go to the server
+# Start LoreCraft in its own app window (Chromium/Chrome/Brave/Edge, otherwise the default browser).
+# If LoreCraft is already running, this only opens a window. Extra arguments go to the server
 # (e.g. --port 5000, --data ~/merk, --open for a normal browser tab).
 DIR="$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")/.." && pwd)"
 exec node "$DIR/server.js" --app "$@"

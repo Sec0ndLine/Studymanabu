@@ -9,7 +9,7 @@ export const ACH = [
   { id: 'regenbogen', icon: '🌈', title: 'Regenbogen', text: 'Alle sechs Akzentfarben ausprobiert.', hint: 'Kein Farbton bleibt ungetragen.' },
   { id: 'nachteule', icon: '🦉', title: 'Nachteule', text: 'Die Einstellungen zwischen Mitternacht und vier Uhr geöffnet.', hint: 'Wer spät noch schraubt …' },
   { id: 'neugier', icon: '🔍', title: 'Neugier', text: 'Nach etwas Geheimem gesucht.', hint: 'Wer sucht, der findet.' },
-  { id: 'sternstunde', icon: '✨', title: 'Sternstunde', text: 'Siebenmal auf das Studymanabu-Symbol geklickt.', hint: 'Siebenmal anklopfen.' },
+  { id: 'sternstunde', icon: '✨', title: 'Sternstunde', text: 'Siebenmal auf das LoreCraft-Symbol geklickt.', hint: 'Siebenmal anklopfen.' },
   { id: 'perfektionist', icon: '💎', title: 'Perfektionist', text: 'Die Behaltensrate auf 97 % gestellt.', hint: 'Höher geht es nicht.' },
   { id: 'zeitreise', icon: '⏳', title: 'Zeitreise', text: 'Eine Sicherung wiederhergestellt.', hint: 'Zurück in die Vergangenheit.' },
   { id: 'weltenbummler', icon: '🌍', title: 'Weltenbummler', text: 'Die Sprache gewechselt.', hint: 'Andere Länder, andere Wörter.' },
@@ -62,7 +62,7 @@ function toast(a) {
   }));
 }
 
-/** Sammlung für „Über Studymanabu“: gefundene golden, gesperrte als Rätsel. */
+/** Sammlung für „Über LoreCraft“: gefundene golden, gesperrte als Rätsel. */
 export function collection() {
   const n = count();
   const grid = h('div', { class: 'ach-grid' }, ACH.map((a) => {

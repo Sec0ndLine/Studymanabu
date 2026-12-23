@@ -1,4 +1,4 @@
-Rust-Pakete in der Studymanabu-App und ihre Lizenzen
+Rust-Pakete in der LoreCraft-App und ihre Lizenzen
 
 adler2 2.0.1: 0BSD OR MIT OR Apache-2.0
 aho-corasick 1.1.5: Unlicense OR MIT

@@ -1,4 +1,4 @@
-//! Studymanabu without a window: the same data folder, database and answers as server.js.
+//! LoreCraft without a window: the same data folder, database and answers as server.js.
 //! The app calls `handle` directly, so there is no open port and no access key.
 
 mod ai;

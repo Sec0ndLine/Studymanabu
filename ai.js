@@ -1,7 +1,7 @@
 // Server-side AI gateway. The browser sends provider-neutral messages; this module
 // talks to the configured provider and returns a provider-neutral answer.
 //
-//   anthropic          Claude Messages API (raw HTTP: Studymanabu has no npm dependencies)
+//   anthropic          Claude Messages API (raw HTTP: LoreCraft has no npm dependencies)
 //   openai-compatible  OpenAI, Google Gemini (OpenAI endpoint), Ollama, LM Studio, OpenRouter ...
 //
 // The API key is stored in <data>/ai.json and never sent to the browser.

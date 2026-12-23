@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Studymanabu</title>
+  <title>LoreCraft</title>
   <!-- ?v=… forces browsers (and the Edge/Chrome app window in the taskbar) to drop the cached old icon -->
   <link rel="icon" href="/favicon.ico?v=parchment4" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
   <link rel="icon" href="/icon-32.png?v=parchment4" type="image/png" sizes="32x32">
@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/craft.css?v=4">
 <link rel="stylesheet" href="/css/studio.css"><link rel="stylesheet" href="/css/buddy.css"><link rel="stylesheet" href="/css/board.css"><link rel="stylesheet" href="/css/knowledge.css"><link rel="stylesheet" href="/css/settings.css"><link rel="stylesheet" href="/css/lernstand.css"><link rel="stylesheet" href="/css/erfolge.css">
-<link rel="stylesheet" href="/css/klar.css"><link rel="stylesheet" href="/css/pause.css">
-<link rel="stylesheet" href="/css/motion.css">
+<link rel="stylesheet" href="/css/anki.css"><link rel="stylesheet" href="/css/klar.css"><link rel="stylesheet" href="/css/pause.css">
+<link rel="stylesheet" href="/css/motion.css"><link rel="stylesheet" href="/css/leben.css"><link rel="stylesheet" href="/css/farben.css"><link rel="stylesheet" href="/css/einfuehrung.css">
 </head>
 <body>
   <div id="app" class="app">
@@ -24,7 +24,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand" id="brand">
         <img class="brand-icon" src="/icon.svg?v=parchment4" width="30" height="30" alt="">
-        <b>Studymanabu</b>
+        <b>LoreCraft</b>
         <button class="icon-btn" id="sideBtn" data-i="side" data-tt="Seitenleiste einklappen"></button>
       </div>
       <div class="k-top">
@@ -34,6 +34,7 @@
       <nav class="nav">
         <a class="nav-item" data-page="home" data-i="home" href="#/home"><span data-t="Heute">Today</span></a>
         <a class="nav-item" id="navReview" data-i="cards" href="#/cards"><span data-t="Karteikarten">Flashcards</span><em class="due" id="dueBadge"></em></a>
+        <a class="nav-item" id="navBoards" data-page="boards" data-i="board" href="#/boards"><span data-t="Canvas">Canvas</span></a>
         <a class="nav-item" data-page="library" data-i="library" href="#/library"><span data-t="Konzepte &amp; Dateien">Concepts &amp; files</span></a>
         <button class="nav-item nav-more" id="moreBtn" data-i="chev" aria-expanded="false" aria-controls="moreNav"><span></span><i class="peek"></i></button>
         <div class="nav-extra" id="moreNav" hidden>

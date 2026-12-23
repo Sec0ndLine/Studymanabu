@@ -1,9 +1,9 @@
 // Prüft Adressen über ihre zerlegten Teile statt über den Textanfang:
-// "http://localhost:4319@fremd.example/" beginnt wie Studymanabu, führt aber woandershin.
+// "http://localhost:4319@fremd.example/" beginnt wie LoreCraft, führt aber woandershin.
 
 function parse(url) { try { return new URL(url); } catch { return null; } }
 
-/** Gehört die Adresse wirklich zu Studymanabu? */
+/** Gehört die Adresse wirklich zu LoreCraft? */
 function isOwn(url, origin) {
   const u = parse(url);
   return !!u && u.origin === origin && !u.username && !u.password;

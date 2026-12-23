@@ -25,13 +25,13 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown in the settings under “About Studymanabu”.
+      description: Shown in the settings under “About LoreCraft”.
     validations: { required: true }
   - type: dropdown
     id: system
     attributes:
       label: How do you run it?
-      options: ['Linux (.deb)', 'Linux (AppImage)', 'Windows (built it myself)', 'Browser (node server.js)']
+      options: ['Linux (.deb)', 'Linux (AppImage)', 'Windows (installer)', 'Browser (node server.js)']
     validations: { required: true }
   - type: input
     id: details

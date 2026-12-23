@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Studymanabu
+Name=LoreCraft
 GenericName=Notizen, Canvas & Karteikarten
-Comment=Lokale Notizen mit unendlichem Canvas und Spaced Repetition
+Comment=Lernen mit Minis: lokale Notizen, unendliches Canvas und Spaced Repetition
 Exec=@BIN@
 Icon=studycraft
 Terminal=false

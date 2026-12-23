@@ -43,7 +43,8 @@ export function cardFields(node) {
 
 export function updateCard(nodeId, fields) {
   const before = S.nodes.get(nodeId);
-  S.putNode(nodeId, { ...fieldsOf(fields), cardsOff: before.cardType === fields.type ? before.cardsOff : undefined });
+  const extra = fields.extra === undefined ? {} : { extra: fields.extra.trim() || undefined };
+  S.putNode(nodeId, { ...fieldsOf(fields), ...extra, cardsOff: before.cardType === fields.type ? before.cardsOff : undefined });
 }
 
 /**

@@ -1,9 +1,15 @@
 // Inline note markup -> safe HTML. Everything is escaped first; only our own tags are added.
 //   **bold**  *italic*  __underline__  ~~strike~~  ^^sup^^  ,,sub,,  ==highlight==  =={red}colored highlight==
-//   %%{red}colored text%%  `code`  $formula$  [[Link to note]]  [text](https://url)  #tag  {{cloze}}  https://urls
+//   %%{red}colored text%%  `code`  $formula$  [[Link to note]]  [text](https://url)  #tag  {{cloze}}  https://urls  ![](/files/…) pictures of the app
+// A word joiner (U+2060) in front of a sign shows it as typed (imported texts use this).
 // Card separators (>> :: ...) are shown as a small arrow so the note stays readable.
 
 import { CLOZE_GAP, CLOZE_OPEN, CLOZE_CLOSE } from './cards.js';
+import { t as _t } from './i18n.js';
+
+const LITERAL = /\u2060([*_~^,=%`$\[\]{}#!])/g;
+/** Only pictures stored by the app itself: nothing is ever loaded from elsewhere. */
+const PICTURE = /!\[([^\]\n]{0,100})\]\((\/files\/[0-9a-f]{24}\.(?:png|jpg|gif|webp))\)/g;
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -19,8 +25,11 @@ export function render(text, opts = {}) {
   const codes = [], source = [];
   const put = (html, src) => { codes.push(html); source.push(src); return `\u0001${codes.length - 1}\u0001`; };
   const typed = (x) => { for (let i = 0; i < 6 && x.includes('\u0001'); i++) x = x.replace(/\u0001(\d+)\u0001/g, (_, n) => source[n] ?? ''); return x; }; // as it was written, for attributes
+  s = s.replace(LITERAL, (all, c) => put(c, all));
   s = s.replace(/`([^`\n]+)`/g, (all, c) => put(`<code>${c}</code>`, all));
   s = s.replace(/\$(?=\S)([^$\n]*?\S)\$/g, (all, m) => put(`<span class="math">${math(m)}</span>`, all));
+
+  s = s.replace(PICTURE, (all, alt, url) => put(`<img class="md-img" src="${url}" alt="${typed(alt)}">`, all));
 
   s = s.replace(/\[\[([^\]\n]{1,200})\]\]/g, (all, title) => {
     const name = typed(title), id = opts.resolve ? opts.resolve(unescape(name)) : null;
@@ -101,6 +110,7 @@ export function renderLive(text, opts = {}) {
     const p = pair++;
     return P(`<span class="mk" data-r="o" data-p="${p}">${open}</span>`) + P(tagOpen) + inner + P(tagClose) + P(`<span class="mk" data-r="c" data-p="${p}">${close}</span>`);
   };
+  s = s.replace(LITERAL, (all) => P(all));
   s = s.replace(/`([^`\n]+)`/g, (_, c) => P(wrap('`', c, '`', '<code>', '</code>')));
   s = s.replace(/\$(?=\S)([^$\n]*?\S)\$/g, (_, m) => P(wrap('$', m, '$', '<span class="math">', '</span>')));
   s = s.replace(/\[\[([^\]\n]{1,200})\]\]/g, (_, t) => P(wrap('[[', t, ']]', '<span class="ref">', '</span>')));
@@ -149,7 +159,10 @@ function unescape(s) {
 
 /** Plain text without markup characters, for titles, search and AI prompts. */
 export function plain(text) {
+  const kept = [];
   return String(text ?? '')
+    .replace(LITERAL, (_, c) => { kept.push(c); return `\u0002${kept.length - 1}\u0002`; })
+    .replace(PICTURE, (_, alt) => alt || _t('[Bild]'))
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/\[([^\]\n]+)\]\((https?:[^)\s]+)\)/g, '$1')
     .replace(/%%\{\w+\}([^%]+)%%/g, '$1')
@@ -160,6 +173,8 @@ export function plain(text) {
     .replace(/,,([^,\n]+),,/g, '$1')
     .replace(/\{\{([^{}]+)\}\}/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1$2') // *italic*, as render() reads it
     .replace(/==([^=]+)==/g, '$1')
-    .replace(/`([^`]+)`/g, '$1');
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\u0002(\d+)\u0002/g, (all, i) => kept[i] ?? all);
 }

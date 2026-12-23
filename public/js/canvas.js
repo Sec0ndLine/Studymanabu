@@ -26,7 +26,7 @@ import { cut as cutCards, snapshot } from './miniActs.js';
 import { residents } from './residents.js';
 import { t, tn } from './i18n.js';
 import { openKnowledge } from './knowledge.js';
-import { cardsIn, eat as keepCards, living, newcomers, rescue, scopeOf } from './homes.js';
+import { areaAt, cardsIn, eat as keepCards, living, newcomers, rescue, scopeOf } from './homes.js';
 import { flight } from './flight.js';
 import { travel } from './shelf.js';
 import { miniTray } from './miniTray.js';
@@ -378,6 +378,7 @@ export function mountBoard(view, boardId, app) {
   // ---------- render loop ----------
   function resize() {
     const r = root.getBoundingClientRect();
+    bgKey = '';                       // a new size empties the canvas
     W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(window.devicePixelRatio || 1, 2.5);
     for (const c of [bg, fg]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
     const mr = minimap.getBoundingClientRect();
@@ -387,6 +388,7 @@ export function mountBoard(view, boardId, app) {
   }
   const ro = new ResizeObserver(resize);
   ro.observe(root);
+  bg.addEventListener('contextrestored', () => { bgKey = ''; dirty = true; }); // after a reset of the graphics driver it is empty
 
   function loop(now) {
     if (destroyed) return;
@@ -409,7 +411,8 @@ export function mountBoard(view, boardId, app) {
     drawBackground(vis);
     syncDom(vis);
     drawForeground(vis);
-    zoomLabel.textContent = C.zoomLabel(cam.z);
+    const zoom = C.zoomLabel(cam.z);
+    if (zoomLabel.textContent !== zoom) zoomLabel.textContent = zoom; // writing the same text again costs a layout of the page
     hint.hidden = boardItems().length > 0 || tool !== 'select' || !!training;
     masks.draw(training ? [] : vis, tool === 'cover');
     if (training) practice.draw();
@@ -419,10 +422,14 @@ export function mountBoard(view, boardId, app) {
     if (showMinimap) drawMinimapSoon();
   }
 
+  let bgKey = '';                     // view and colours the grid was drawn for; '' when small items lie on it as well
   function drawBackground(vis) {
+    const mode = S.settings.grid || 'dots', small = vis.some((it) => DOM_TYPES.has(it.type) && it.type !== 'frame' && rectOf(it).w * cam.z < LOD_PX);
+    const key = small ? '' : [cam.x, cam.y, cam.z, bg.width, bg.height, W, H, mode, colors.grid].join();
+    if (key && key === bgKey) return; // something moved, but not the view
+    bgKey = key;
     bgx.setTransform(DPR, 0, 0, DPR, 0, 0);
     bgx.clearRect(0, 0, W, H);
-    const mode = S.settings.grid || 'dots';
     if (mode !== 'none') {
       const g = C.gridLevels(cam.z, mode === 'dots' ? 22 : 18);
       drawGrid(g.step * 10, 1, 1.6, mode);
@@ -512,7 +519,8 @@ export function mountBoard(view, boardId, app) {
   }
 
   function signature(it) {
-    let s = JSON.stringify(it.type === 'note' || it.type === 'text' ? { ...it, h: 0 } : it);
+    // Where it lies does not change its content: a dragged item is moved, not built again.
+    let s = JSON.stringify({ ...it, x: 0, y: 0, ...(it.type === 'note' || it.type === 'text' ? { h: 0 } : {}) });
     if (it.type === 'note') {
       const n = S.nodes.get(it.node);
       s += '|' + (n ? n.text + '|' + (n.private ? 1 : 0) + '|' + childPreview(it).map((c) => c.text).join('\u0001') + '|' + cardFlag(it.node) : 'missing');
@@ -2228,7 +2236,7 @@ export function mountBoard(view, boardId, app) {
         it.type === 'frame' || branches.has(it.id) ? { label: it.folded ? _t('Ausklappen') : _t('Einklappen'), run: () => toggleFold(it) } : null,
         n ? { label: n.private ? _t('Privat aufheben') : _t('Privat (nie an KI senden)'), run: () => S.putNode(n.id, { private: !n.private }) } : null,
         it.type === 'arrow' || it.type === 'ink' ? null : it.eaten && spreadOut.has(it.eaten) ? { label: t('Wieder aufs Canvas legen'), run: () => minis.giveBack([...selection].filter((id) => S.items.get(id)?.eaten)) }
-          : { label: t('Vom Mini merken lassen'), run: () => minis.eat([...selection], shotsOf) },
+          : { label: t(it.type === 'frame' ? 'Bereich vom Mini aufsaugen lassen' : 'Vom Mini aufsaugen lassen'), run: () => minis.eat([...selection], shotsOf) },
         it.type === 'shape' ? { label: it.fill ? _t('Füllung entfernen') : _t('Füllen'), run: () => S.putItem(hit, { fill: !it.fill }) } : null,
         it.type === 'arrow' ? { label: _t('Beschriften …'), run: () => labelArrow(hit) } : null,
         '-',
@@ -2242,7 +2250,13 @@ export function mountBoard(view, boardId, app) {
       context.classList.add('canvas-menu');
       context.style.top = Math.max(6, Math.min(e.clientY, innerHeight - context.offsetHeight - 6)) + 'px';
     } else {
+      // Free space inside an area belongs to the area: what you can do with it comes first.
+      const area = areaAt(boardId, [wx, wy]), own = area && !area.eaten && !hidden.has(area.id) ? area : null;
       menu(e.clientX, e.clientY, [
+        ...(own ? [{ section: own.title ? t('Bereich „{x}“', { x: own.title.slice(0, 40) }) : t('Bereich') },
+          { label: t('Bereich vom Mini aufsaugen lassen'), run: () => minis.eat([own.id], shotsOf) },
+          { label: _t('Umbenennen …'), run: () => { select([own.id]); renameFrame(own.id); } },
+          { label: t('Bereich auswählen'), run: () => select([own.id]) }, '-'] : []),
         { label: _t('Notiz hier'), kbd: 'N', run: () => startEditing(addNoteAt(wx, wy)) },
         { label: _t('Haftnotiz hier'), kbd: 'S', run: () => startEditing(addItem('sticky', wx, wy)) },
         { label: _t('Text hier'), kbd: 'T', run: () => startEditing(addItem('text', wx, wy)) },
@@ -2430,6 +2444,7 @@ export function mountBoard(view, boardId, app) {
     over: (x, y) => { const el = document.elementFromPoint(x, y); return !!el && root.contains(el) && !el.closest('.toolbar, .zoombar, .minimap, .navpanel'); },
     place(k, x, y) { const [px, py] = localPoint({ clientX: x, clientY: y }); minis.place(k, [px, py + 58]); },
     centre(k) { const n = living(boardId).length; minis.place(k, [W / 2 + (n % 5 - 2) * 70, H / 2 + (n % 3) * 34]); },
+    home: (seed) => minis.home(seed),
     show(seed) { const p = minis.show(seed); if (p) animateTo(C.fitRect({ x: p.x - 240, y: p.y - 200, w: 480, h: 320 }, W, H, 40, Math.max(.6, Math.min(1.2, cam.z)))); },
     close() { dock.close(); closeMenu(); },
   });

@@ -1,9 +1,8 @@
 import { t as _t, T as _T, tn } from './i18n.js';
 import {answerMini,stopStudy,enterStudy,activeMini,reviewSubject} from './miniTime.js'
-import {mood,xp,form} from '../werkstatt/progress.js'
+import {xp,form} from '../werkstatt/progress.js'
 import {counter} from '../werkstatt/counter.js'
 import {zeichne} from '../werkstatt/life.js'
-import {shine} from '../werkstatt/prism.js'
 import {animus} from '../werkstatt/animus.js'
 import {mnemonic} from './mnemonic.js'
 import {picture,hint,indexOfWord,context} from './picture.js'
@@ -25,32 +24,26 @@ import { shortWord } from './dayhole.js';
 import { pauseOn, pauseHelper } from './pauseHelper.js';
 import { cardMotion } from './cardMotion.js';
 import { growBar, rollNumber } from './motion.js';
+import { studyReward } from './levelUp.js';
 
 export function mountReview(view, scope, app) {
   const root = h('div', { class: 'review' });
   view.append(root);
   let current = null, revealed = false, shownAt = 0, turnedAt = 0, revealFn = null;
-  let ember = null;
   const hole = holeBadge(), motion = cardMotion(view);
   const grades = []; // every rating of this round, for the piles at its end
   let rated = null; // set while the next card is drawn because of a rating
   const pause = pauseOn() ? pauseHelper({ root, view, redraw: () => draw() }) : null;
-  // The back of the active card reacts to every answer, so it lives as long as the session.
-  function liveCard(pet) {
-    if (ember?.seed !== pet.seed) {
-      ember?.view.stop();
-      const canvas = h('canvas', { class: 'liveCard', width: 240, height: 360, 'aria-hidden': 'true' });
-      ember = { seed: pet.seed, canvas, view: shine(canvas, pet) };
-    }
-    ember.view.mood(mood(S.settings['miniXP:' + pet.seed] || pet.record));
-    return ember.canvas;
-  }
   // EP of the active Mini as they are stored, and what this round has added.
   const points = (pet) => xp({ record: S.settings['miniXP:' + pet.seed] || pet.record });
   let meter = null;
-  function epLine(pet) {
-    if (meter?.seed !== pet.seed) { meter?.view.stop(); meter = { seed: pet.seed, from: points(pet), view: counter(points(pet)) }; }
-    return meter;
+  const reward = studyReward(view);
+  /** Remembers where this round began. After a rating the earned EP come into view for a moment. */
+  function earned(pet, show) {
+    const now = points(pet);
+    if (meter?.seed !== pet.seed) meter = { seed: pet.seed, from: now, at: now };
+    if (show) reward.gain(pet, meter.at, now);
+    meter.at = now;
   }
   function epRound(pet) {
     const view = counter(meter.from, { art: zeichne(pet, form(pet)) }), now = points(pet);
@@ -106,11 +99,7 @@ export function mountReview(view, scope, app) {
       studyView?.stop();
       studyView=animus.study(stats,S.settings['inseln:v1'],doneCount,lastGrade,wasDone===false&&t.done);
       const pet=activeMini()
-      if(pet&&!S.settings['inseln:v1'].hideStudyPet){
-        const ep=epLine(pet).view
-        stats.append(h('a',{href:'#/inseln',class:'miniLevel'},liveCard(pet),h('span',{class:'miniName'},pet.name,ep.el)))
-        if(q.card)ep.to(points(pet),80)
-      }
+      if(pet&&!S.settings['inseln:v1'].hideStudyPet)earned(pet,!!rated&&!!q.card)
       wasDone=t.done;
     current = q.card;
     reviewSubject(current?.node)
@@ -119,7 +108,7 @@ export function mountReview(view, scope, app) {
       stopStudy()
       const sk = t.streak;
       let round = null;
-      if (meter && pet && points(pet) > meter.from) { stats.querySelector('.miniLevel')?.remove(); meter.view.stop(); round = epRound(pet); }
+      if (meter && pet && points(pet) > meter.from) round = epRound(pet);
       root.append(h('div', { class: 'review-done' },
         h('h2', {}, doneCount ? (t.done ? _t('Tagesziel geschafft') : _t('Geschafft für jetzt')) : _t('Nichts fällig')),
         grades.length ? motion.finish(grades, gradeNames(), !!rated) : null, round,
@@ -240,7 +229,7 @@ export function mountReview(view, scope, app) {
   }
   document.addEventListener('keydown', onKey);
   draw();
-  return { destroy() { motion.stop(); hole?.stop(); pause?.destroy(); meter?.view.stop(); studyView?.stop(); ember?.view.stop(); document.removeEventListener('keydown', onKey); root.remove(); } };
+  return { destroy() { motion.stop(); hole?.stop(); pause?.destroy(); reward.stop(); studyView?.stop(); document.removeEventListener('keydown', onKey); root.remove(); } };
 }
 
 // Recognise unedited hints in the first version without replacing custom notes.

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { isOwn, isSafeExternal } = createRequire(import.meta.url)('../desktop/links.js');
 const O = 'http://localhost:4319';
 
-test('only real Studymanabu addresses open inside the app', () => {
+test('only real LoreCraft addresses open inside the app', () => {
   for (const u of [O, O + '/', O + '/#/doc/a', O + '/files/x.png']) assert.ok(isOwn(u, O), u);
   for (const u of ['http://localhost:4319@evil.example/', 'http://localhost:43190/', 'http://x:y@localhost:4319/', 'https://localhost:4319/', 'http://localhost:4319.evil.example/', 'javascript:1', 'data:text/html,x', '', 'kaputt']) assert.ok(!isOwn(u, O), u);
 });

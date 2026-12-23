@@ -92,8 +92,8 @@ fn old_version_is_open() -> bool {
 
 fn message(app: &AppHandle, text: &str) -> tauri::Result<()> {
     let safe = text.replace('&', "&amp;").replace('<', "&lt;");
-    let html = format!("data:text/html;charset=utf-8,<body style='background:%231a1418;color:%23eee;font:16px sans-serif;padding:40px'><h2>Studymanabu could not start</h2><p>{safe}</p>");
-    WebviewWindowBuilder::new(app, "main", WebviewUrl::External(html.parse().expect("a valid address"))).title("Studymanabu").inner_size(720., 320.).build()?;
+    let html = format!("data:text/html;charset=utf-8,<body style='background:%231a1418;color:%23eee;font:16px sans-serif;padding:40px'><h2>LoreCraft could not start</h2><p>{safe}</p>");
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::External(html.parse().expect("a valid address"))).title("LoreCraft").inner_size(720., 320.).build()?;
     Ok(())
 }
 
@@ -122,7 +122,7 @@ pub fn run() {
             let args: Vec<String> = std::env::args().collect();
             let own = args.iter().position(|a| a == "--data").and_then(|i| args.get(i + 1)).map(PathBuf::from);
             let data = match own.clone().or_else(kern::default_data_dir) { Some(d) => d, None => app.path().app_data_dir()? };
-            if own.is_none() && old_version_is_open() { return Ok(message(&h, "The older version of Studymanabu is still open. Please close it and start again. (Die ältere Version ist noch offen. Bitte schließe sie zuerst.)")?); }
+            if own.is_none() && old_version_is_open() { return Ok(message(&h, "The older version of the app is still open. Please close it and start again. (Die ältere Version ist noch offen. Bitte schließe sie zuerst.)")?); }
             let k = match Kern::open(&data, &app.package_info().version.to_string()) {
                 Ok(k) => k,
                 Err(e) => return Ok(message(&h, &format!("The data folder cannot be opened: {} ({})", data.display(), e.1))?),
@@ -138,7 +138,7 @@ pub fn run() {
                     home
                 });
             #[cfg(desktop)]
-            { w = w.title("Studymanabu").inner_size(1400., 900.).min_inner_size(800., 520.).disable_drag_drop_handler().background_color(tauri::window::Color(26, 20, 24, 255)); }
+            { w = w.title("LoreCraft").inner_size(1400., 900.).min_inner_size(800., 520.).disable_drag_drop_handler().background_color(tauri::window::Color(26, 20, 24, 255)); }
             #[cfg(feature = "pruefung")]
             { w = w.on_document_title_changed(|_, t| println!("{t}")); }
             let _w = w.build()?;
@@ -166,5 +166,5 @@ pub fn run() {
             std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(4)); if !app.state::<Closing>().answered.load(Ordering::SeqCst) { app.exit(0) } });
         })
         .run(tauri::generate_context!())
-        .expect("Studymanabu could not start");
+        .expect("LoreCraft could not start");
 }

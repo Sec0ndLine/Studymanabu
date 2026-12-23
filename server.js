@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Studymanabu server: serves the web UI and stores everything in one local SQLite file.
+// LoreCraft server: serves the web UI and stores everything in one local SQLite file.
 // No dependencies beyond Node.js itself (needs the built-in node:sqlite module).
 
 import http from 'node:http';
@@ -13,7 +13,7 @@ import { createAI } from './ai.js';
 
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 13)) {
-  console.error(`Studymanabu needs Node.js 22.13 or newer (found ${process.versions.node}).`);
+  console.error(`LoreCraft needs Node.js 22.13 or newer (found ${process.versions.node}).`);
   process.exit(1);
 }
 const { DatabaseSync } = await import('node:sqlite');
@@ -69,7 +69,7 @@ function migrateOldData(dataDir) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-process.title = 'Studymanabu';
+process.title = 'LoreCraft';
 const DATA = migrateOldData(path.resolve(args.data || defaultDataDir()));
 const FILES = path.join(DATA, 'files');
 const BACKUPS = path.join(DATA, 'backups');
@@ -373,9 +373,9 @@ function allowed(req) {
 
 let PORT = args.port;
 
-const LOCKED_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Studymanabu</title>
-<body style="font:16px sans-serif;max-width:34em;margin:15vh auto;padding:0 1em"><h1>Studymanabu is protected</h1>
-<p>Open Studymanabu with its app icon. For the browser: <code>node server.js --open</code></p></body></html>`;
+const LOCKED_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><title>LoreCraft</title>
+<body style="font:16px sans-serif;max-width:34em;margin:15vh auto;padding:0 1em"><h1>LoreCraft is protected</h1>
+<p>Open LoreCraft with its app icon. For the browser: <code>node server.js --open</code></p></body></html>`;
 
 const handler = async (req, res) => {
   try {
@@ -383,7 +383,7 @@ const handler = async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const p = decodeURIComponent(url.pathname);
 
-    // Proves to the desktop app that this really is its Studymanabu, without revealing the key.
+    // Proves to the desktop app that this really is its LoreCraft, without revealing the key.
     if (req.method === 'GET' && p === '/api/hello') {
       const nonce = url.searchParams.get('nonce') || '';
       if (!/^[\w-]{16,100}$/.test(nonce)) return send(res, 400, { error: 'nonce missing' });
@@ -395,7 +395,7 @@ const handler = async (req, res) => {
     }
     // Program files (js, css, icons) hold nothing private; everything else needs the key.
     if ((p === '/' || p === '/index.html') && !authed(req)) return send(res, 401, LOCKED_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
-    if ((p.startsWith('/api/') || p.startsWith('/files/')) && !authed(req)) return send(res, 401, { error: 'Nicht angemeldet. Bitte Studymanabu neu öffnen.' });
+    if ((p.startsWith('/api/') || p.startsWith('/files/')) && !authed(req)) return send(res, 401, { error: 'Nicht angemeldet. Bitte LoreCraft neu öffnen.' });
     if (req.method === 'POST' && p === '/api/login-code') return send(res, 200, { code: newLoginCode() });
 
     if (req.method === 'GET' && p === '/api/all') return send(res, 200, readAll());
@@ -460,7 +460,7 @@ const handler = async (req, res) => {
 const server = http.createServer(handler);
 const server6 = http.createServer(handler);
 
-/** Is the program on our port this user's Studymanabu? Only then may it be given the key. */
+/** Is the program on our port this user's LoreCraft? Only then may it be given the key. */
 async function isOurs(url) {
   const nonce = crypto.randomBytes(24).toString('base64url');
   try {
@@ -478,7 +478,7 @@ server.on('error', async (e) => {
   // started again from the app menu while already running: just show the running instance
   const url = `http://localhost:${PORT}`;
   if (!(await isOurs(url))) return portTaken();
-  console.log(`Studymanabu is already running at ${url}`);
+  console.log(`LoreCraft is already running at ${url}`);
   tellParent();
   if (args.open) {
     const r = await fetch(url + '/api/login-code', { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}` } });
@@ -491,12 +491,12 @@ server.listen(PORT, '127.0.0.1', () => {
   PORT = server.address().port;
   const ready = () => {
     const url = `http://localhost:${PORT}`;
-    console.log(`Studymanabu ${VERSION} is running at ${url}`);
+    console.log(`LoreCraft ${VERSION} is running at ${url}`);
     console.log(`Data folder: ${DATA}`);
     tellParent();
     if (args.open) openBrowser(`${url}/login?code=${newLoginCode()}`, args.app);
   };
-  // "localhost" may also mean ::1. Hold that address too, so nobody else can pose as Studymanabu there.
+  // "localhost" may also mean ::1. Hold that address too, so nobody else can pose as LoreCraft there.
   server6.once('error', (e) => { if (e.code === 'EADDRINUSE') portTaken(); else ready(); });
   server6.listen(PORT, '::1', ready);
 });

@@ -2,9 +2,11 @@
 
 <img src="public/icon-192.png" width="88" alt="">
 
-# Studymanabu
+# LoreCraft
 
-**Notizen, ein unendliches Canvas und Karteikarten in einer App, die dir gehört.**
+### Lernen mit Minis
+
+Notizen, ein unendliches Canvas und Karteikarten in einer App, die dir gehört.
 
 [![Tests](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-842d41)](LICENSE)
@@ -20,13 +22,13 @@
 
 </div>
 
-Du schreibst Notizen, ordnest sie auf einem Canvas und machst aus dem Wichtigen Karteikarten. Studymanabu plant dann, wann du welche Karte wieder siehst. Alles liegt auf deinem Rechner. *Manabu* (学ぶ) ist Japanisch und heißt „lernen“.
+Du schreibst Notizen, ordnest sie auf einem Canvas und machst aus dem Wichtigen Karteikarten. LoreCraft plant dann, wann du welche Karte wieder siehst. Alles liegt auf deinem Rechner.
 
 ## Ist das etwas für dich?
 
 **Ja, wenn du** für Prüfungen lernst, eine Sprache lernst oder dir selbst etwas beibringst, mit Pfeilen und Platz besser denkst als in langen Listen und deine Notizen auf dem eigenen Rechner behalten willst.
 
-**Noch nicht, wenn du** den Abgleich zwischen Geräten, eine App fürs Telefon oder gemeinsame Notizbücher brauchst. Das kann Studymanabu heute nicht.
+**Noch nicht, wenn du** den Abgleich zwischen Geräten, eine App fürs Telefon oder gemeinsame Notizbücher brauchst. Das kann LoreCraft heute nicht.
 
 ## Was besonders ist
 
@@ -137,15 +139,15 @@ Fertige Dateien erscheinen unter [Releases](https://github.com/Sec0ndLine/Studym
 
 | System | Datei | So geht es |
 |---|---|---|
-| Debian, Ubuntu, Mint | `Studymanabu_…_amd64.deb` | `sudo apt install ./Studymanabu_…_amd64.deb` |
-| Andere Linux-Systeme | `Studymanabu_…_amd64.AppImage` | ausführbar machen und starten |
-| Windows 10 und 11 | keine fertige Datei | [selbst bauen](#selbst-bauen), nur zum Ausprobieren |
+| **Windows 10 und 11** | `LoreCraft-…-Windows-Installer.exe` | doppelklicken und den Schritten folgen |
+| Debian, Ubuntu, Mint | `LoreCraft_…_amd64.deb` | `sudo apt install ./LoreCraft_…_amd64.deb` |
+| Andere Linux-Systeme | `LoreCraft_…_amd64.AppImage` | ausführbar machen und starten |
 
 > [!NOTE]
 > Die App startet auf Englisch. Auf Deutsch stellst du sie gleich im ersten Fenster um oder später unter **Settings › Appearance › Language › Deutsch**.
 
 > [!WARNING]
-> Das Installationsprogramm für Windows ist nicht signiert und wurde nie auf einem echten Windows-Rechner geprüft. Windows warnt davor. Nimm es bitte nicht für die einzige Fassung wichtiger Notizen.
+> Das Installationsprogramm für Windows ist nicht signiert, deshalb warnt Windows davor: Klick auf **Weitere Informationen**, dann auf **Trotzdem ausführen**. Die Windows-Fassung ist noch jung. Heb bitte eine Sicherung wichtiger Notizen auf.
 
 ## Deine Daten
 
@@ -162,7 +164,7 @@ Du brauchst Linux mit Docker. Der erste Bau lädt viel herunter und dauert eine 
 
 ```sh
 app/bau/bauen.sh linux      # .deb, AppImage und die einzelne Programmdatei
-app/bau/bauen.sh windows    # Installationsprogramm für Windows (nicht signiert, ungeprüft)
+app/bau/bauen.sh windows    # Installationsprogramm für Windows (nicht signiert)
 ```
 
 Das Ergebnis liegt in `app/fertig/`.
@@ -172,7 +174,7 @@ Das Ergebnis liegt in `app/fertig/`.
 Dieselbe Oberfläche läuft im Browser mit Node.js ab 22.13. Mit npm musst du nichts installieren.
 
 ```sh
-node server.js --open --data ~/studymanabu-test   # zum Ausprobieren immer ein eigener Ordner
+node server.js --open --data ~/lorecraft-test   # zum Ausprobieren immer ein eigener Ordner
 node --test test/*.test.js
 ```
 
@@ -182,11 +184,11 @@ Der Einstieg steht in [CONTRIBUTING.md](CONTRIBUTING.md) und im [Überblick zum 
 
 Das sind Pläne ohne Termin:
 
-- [ ] Import aus Anki und Markdown
+- [ ] Import aus Markdown
 - [ ] PDFs lesen und markieren
 - [ ] Abgleich zwischen Geräten
 - [ ] Eine App fürs Telefon
-- [ ] Eine geprüfte und signierte Fassung für Windows
+- [ ] Eine signierte Fassung für Windows
 
 Was sich bisher geändert hat, steht in der [Änderungsliste](CHANGELOG.md).
 

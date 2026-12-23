@@ -47,13 +47,15 @@ export function homeIslands(view){
 }
 /** The very first start: three eggs over the app. Closing it loses nothing, they wait in the collection.
  * setLanguage(v): changes the language of the whole app. The dialog then opens again in that language. */
-export function firstStart(setLanguage){
+/** then(): what follows once the eggs are chosen or put off. Changing the language opens the dialog again and does not count. */
+export function firstStart(setLanguage,then=()=>{}){
  const {state,save}=prepareAlbum()
- if(!state.eggs)return
- let n
+ if(!state.eggs)return then()
+ let n,again=false
  const box=document.createElement('dialog');box.className='eggsBox'
- const end=()=>{n.stop();box.remove()}
+ const end=()=>{n.stop();box.remove();if(!again)then()}
  n=nest(state,save,{done:()=>box.close(),later:()=>box.close()})
- const pick=h('div',{class:'set-seg eggLang',role:'radiogroup','aria-label':'Language / Sprache'},[['en','English'],['de','Deutsch']].map(([v,name])=>h('button',{type:'button',role:'radio',lang:v,'aria-checked':String(v===lang()),onclick(){if(v===lang())return;box.close();setLanguage(v);firstStart(setLanguage)}},name)))
- box.append(pick,n.el);box.addEventListener('close',end);document.body.append(box);box.showModal();n.el.querySelector('.egg')?.focus()
+ const pick=h('div',{class:'set-seg eggLang',role:'radiogroup','aria-label':'Language / Sprache'},[['en','English'],['de','Deutsch']].map(([v,name])=>h('button',{type:'button',role:'radio',lang:v,'aria-checked':String(v===lang()),onclick(){if(v===lang())return;again=true;box.close();setLanguage(v);firstStart(setLanguage,then)}},name)))
+ const brand=h('div',{class:'eggBrand'},h('b',{translate:'no'},'LoreCraft'),h('span',{},_t('Lernen mit Minis')))
+ box.append(pick,brand,n.el);box.addEventListener('close',end);document.body.append(box);box.showModal();n.el.querySelector('.egg')?.focus()
 }

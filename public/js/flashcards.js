@@ -108,6 +108,11 @@ export function mountFlashcards(view, tab, app) {
   for (const [k, label] of Object.entries(TABS).map(([k, de]) => [k, _t(de)])) {
     tabs.append(h('a', { class: 'fch-tab' + (k === tab ? ' on' : ''), role: 'tab', href: k === 'home' ? '#/cards' : `#/cards/${k}`, 'aria-selected': k === tab ? 'true' : 'false' }, label));
   }
+  view.oncontextmenu = (e) => { // auf freier Fläche: gleich etwas anlegen
+    if (e.defaultPrevented || !view.querySelector('.fch-body') || e.target.closest('input, textarea, select, a, .modal')) return;
+    e.preventDefault();
+    menu(e.clientX, e.clientY, [{ label: _t('Neue Karteikarte'), run: () => cardDialog({ deckId: KB.isDeck(S.nodes.get(state.deck)) ? state.deck : undefined, after: () => app.refresh() }) }, { label: _t('Neuer Stapel'), run: () => deckDialog(null, () => app.refresh()) }, '-', { label: _t('Jetzt üben'), run: () => app.review(null) }, '-', { label: _t('Aus Anki importieren …'), run: () => app.importAnki() }]);
+  };
   const body = h('div', { class: 'fch-body' });
   const heading = h('header', { class: 'study-heading' },
     h('h1', {}, _t('Karteikarten')),
@@ -206,7 +211,8 @@ export function mountFlashcards(view, tab, app) {
     const decks = KB.decks();
     body.append(h('div', { class: 'fch-filters' },
       h('button', { class: 'btn primary', onclick: () => cardDialog({ after: draw }) }, _t('+ Neue Karte')),
-      h('button', { class: 'btn', onclick: () => deckDialog(null, draw) }, _t('+ Neuer Stapel'))));
+      h('button', { class: 'btn', onclick: () => deckDialog(null, draw) }, _t('+ Neuer Stapel')),
+      h('button', { class: 'btn ghost', onclick: () => app.importAnki() }, _t('Aus Anki importieren …'))));
     if (!decks.length && !count.size) {
       body.append(h('section', { class: 'fch-card' }, h('h3', {}, _t('Noch keine Stapel')),
         h('p', { class: 'empty' }, _t('Lege für jedes Thema einen Stapel an, zum Beispiel Japanisch, Mathe oder Rhetorik. Karten kommen nur hinein, wenn du sie selbst hinzufügst.'))));
@@ -486,7 +492,7 @@ export function mountFlashcards(view, tab, app) {
     const list = exams().sort((a, b) => a.date.localeCompare(b.date));
     const head = h('div', { class: 'fch-filters' }, h('button', { class: 'btn primary', onclick: () => newExam() }, _t('+ Prüfung anlegen')), h('span', { class: 'count' }, _t('Ein Lernplan verteilt die neuen Karten der gewählten Stapel und Dokumente gleichmäßig auf die Tage bis zur Prüfung.')));
     body.append(head);
-    if (!list.length) { body.append(h('section', { class: 'fch-card' }, h('h3', {}, _t('Meistere die nächste Prüfung mit einem Lernplan')), h('p', { class: 'empty' }, _t('Lege eine Prüfung an, wähle Stapel oder Dokumente und das Datum. Studymanabu sagt dir dann jeden Tag, wie viele neue Karten dran sind, und hält die Wiederholungen bis zum Termin frisch.')))); return; }
+    if (!list.length) { body.append(h('section', { class: 'fch-card' }, h('h3', {}, _t('Meistere die nächste Prüfung mit einem Lernplan')), h('p', { class: 'empty' }, _t('Lege eine Prüfung an, wähle Stapel oder Dokumente und das Datum. LoreCraft sagt dir dann jeden Tag, wie viele neue Karten dran sind, und hält die Wiederholungen bis zum Termin frisch.')))); return; }
     for (const e of list) {
       const p = examPlanFor(e, now);
       const learned = p.total - p.toLearn;

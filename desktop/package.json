@@ -1,12 +1,12 @@
 {
   "name": "studycraft-desktop",
-  "productName": "Studymanabu",
-  "version": "1.9.0",
-  "description": "Studymanabu as a desktop app: notes, an infinite canvas and flashcards.",
+  "productName": "LoreCraft",
+  "version": "1.11.0",
+  "description": "LoreCraft – Learn with Minis: notes, an infinite canvas and flashcards, as a desktop app.",
   "main": "main.js",
   "private": true,
   "license": "MIT",
-  "author": "Studymanabu",
+  "author": "LoreCraft",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage"
@@ -17,8 +17,8 @@
   },
   "build": {
     "appId": "app.studycraft.desktop",
-    "productName": "Studymanabu",
-    "artifactName": "Studymanabu-${version}-linux-x86_64.${ext}",
+    "productName": "LoreCraft",
+    "artifactName": "LoreCraft-${version}-linux-x86_64.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -55,8 +55,8 @@
       "synopsis": "Notizen, Canvas & Karteikarten",
       "desktop": {
         "entry": {
-          "Name": "Studymanabu",
-          "Comment": "Notes, an infinite canvas and flashcards",
+          "Name": "LoreCraft",
+          "Comment": "Learn with Minis: notes, an infinite canvas and flashcards",
           "StartupWMClass": "studycraft"
         }
       },

@@ -38,7 +38,17 @@ test('a failed save is repeated in the same order, also with very many changes',
   S.putItem('m0', { x: 1 });
   answer = async () => ({ ok: true });
   assert.equal(await S.saved(), true);
-  const last = posts.at(-1); assert.equal(last.length, 200001); assert.deepEqual([last[0].v.x, last.at(-1).v.x], [undefined, 1]);
+  const last = posts.at(-1); assert.equal(last.length, 200000, 'each item once'); assert.deepEqual([last[0].id, last.at(-1).id, last.at(-1).v.x], ['m1', 'm0', 1]);
+});
+
+test('many changes of the same record are saved once, with the last state, and no answer is left out', async () => {
+  await S.saved(); posts.length = 0;
+  for (let i = 0; i < 50; i++) S.putItem('drag', { board: 'b', x: i });
+  S.setSetting('k', 1); S.setSetting('k', 2); S.putItem('gone', { board: 'b' }); S.deleteItem('gone');
+  S.addReview('c', 3, {}); S.addReview('c', 3, {});
+  assert.equal(await S.saved(), true);
+  const ops = posts.flat();
+  assert.deepEqual(ops.map((o) => [o.t, o.id ?? o.k ?? o.v.card, o.t === 'i' ? o.v?.x ?? null : o.t === 's' ? o.v : 0]), [['i', 'drag', 49], ['s', 'k', 2], ['i', 'gone', null], ['r', 'c', 0], ['r', 'c', 0]]);
 });
 
 test('changes from another window that arrive while loading are not lost', async () => {

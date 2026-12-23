@@ -1,7 +1,7 @@
 {
   "name": "studycraft",
-  "version": "1.9.0",
-  "description": "Local-first notes, infinite canvas and spaced-repetition flashcards. This package is the development server for the browser and needs only Node.js; the app itself is built with Tauri (see app/).",
+  "version": "1.11.0",
+  "description": "LoreCraft – Learn with Minis. Local-first notes, infinite canvas and spaced-repetition flashcards. This package is the development server for the browser and needs only Node.js; the app itself is built with Tauri (see app/).",
   "type": "module",
   "private": true,
   "bin": { "studycraft": "bin/studycraft" },

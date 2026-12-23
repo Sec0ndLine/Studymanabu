@@ -1,4 +1,4 @@
-/* Studymanabu — high-contrast CraftSuite surfaces and burgundy and parchment identity.
+/* LoreCraft — high-contrast CraftSuite surfaces and burgundy and parchment identity.
    Kept separate so the existing editor and canvas geometry remain intact. */
 :root {
   --bg: #F3EDE2; --panel: #ffffff; --side: #E8DDCC;

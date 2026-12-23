@@ -33,7 +33,7 @@ async function playwright() {
 }
 const CHROME = program('BILDER_CHROME', ['google-chrome', 'chromium', 'chromium-browser', 'google-chrome-stable']), FFMPEG = program('BILDER_FFMPEG', ['ffmpeg']);
 const chromium = await playwright();
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'studymanabu-bilder-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lorecraft-bilder-'));
 
 /** ffmpeg without any metadata in the result. */
 function ffmpeg(args, out) {
