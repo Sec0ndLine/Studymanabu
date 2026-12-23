@@ -21,6 +21,7 @@ export const CHANGELOG = [
     'Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst',
     'Canvas: Das goldene Ausrufezeichen über den Minis ist kleiner und bewegt sich lebendiger',
     'Canvas: Verschieben und Ziehen laufen flüssiger, auch wenn viel darauf liegt',
+    'Windows: Installierst du LoreCraft über Studymanabu, entfernt das Installationsprogramm die alte App samt Verknüpfungen. Ist sie noch offen, bittet es dich zuerst, sie zu schließen. Deine Daten fasst es nicht an',
   ] },
   { v: '1.10.0', date: '22.12.2026', items: [
     'Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu',

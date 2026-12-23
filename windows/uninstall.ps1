@@ -17,7 +17,7 @@ Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyC
   Where-Object { $_.CommandLine -and $_.CommandLine.Contains($server) } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-foreach ($lnk in (Join-Path $StartMenuDir 'LoreCraft.lnk'), (Join-Path $StartupDir 'LoreCraft (Hintergrund).lnk'), (Join-Path $StartMenuDir 'Merkbaum.lnk'), (Join-Path $StartupDir 'Merkbaum (Hintergrund).lnk')) {
+foreach ($lnk in (Join-Path $StartMenuDir 'LoreCraft.lnk'), (Join-Path $StartupDir 'LoreCraft (Hintergrund).lnk'), (Join-Path $StartMenuDir 'Studymanabu.lnk'), (Join-Path $StartupDir 'Studymanabu (Hintergrund).lnk'), (Join-Path $StartMenuDir 'Merkbaum.lnk'), (Join-Path $StartupDir 'Merkbaum (Hintergrund).lnk')) {
   if (Test-Path $lnk) { Remove-Item -Force $lnk }
 }
 

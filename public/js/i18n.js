@@ -1886,6 +1886,7 @@ export const EN = {
   'Lernen mit Minis': 'Learn with Minis',
   'Canvas: Das goldene Ausrufezeichen über den Minis ist kleiner und bewegt sich lebendiger': 'Canvas: the golden exclamation mark above the Minis is smaller and moves in a livelier way',
   'Canvas: Verschieben und Ziehen laufen flüssiger, auch wenn viel darauf liegt': 'Canvas: panning and dragging run more smoothly, even when there is a lot on it',
+  'Windows: Installierst du LoreCraft über Studymanabu, entfernt das Installationsprogramm die alte App samt Verknüpfungen. Ist sie noch offen, bittet es dich zuerst, sie zu schließen. Deine Daten fasst es nicht an': 'Windows: when you install LoreCraft over Studymanabu, the installer removes the old app and its shortcuts. If it is still open, it asks you to close it first. It does not touch your data',
   // 1.10.0
   'Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu': 'New introduction: set up your start page, colours and canvas, and try the most important moves right away. You can also find it under Settings › About Studymanabu',
   'Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei': 'Colours: your main colour now tints the whole app, not only the text. Add a complementary colour, or pick both freely',

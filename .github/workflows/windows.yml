@@ -65,3 +65,99 @@ jobs:
           Write-Host "WebView2 processes: $(@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)"
           Get-ChildItem (Join-Path $env:APPDATA 'studycraft') | Format-Table Name, Length
           Stop-Process -Id $app.Id
+
+  # The update from the app's old name. Nothing here is published: the old installer is built from the 1.10.0 commit
+  # and only handed to the test below (the release takes its files by name, never this one).
+  old:
+    name: Build the 1.10.0 installer
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, ref: 3fadc4a9cb478a82d787d8ebb5eb9b36a1e70eb4 }
+      - run: app/bau/bauen.sh windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: old-setup
+          path: app/fertig/*-Windows-Installer.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  update:
+    name: Update on Windows, old app ${{ matrix.old-app }}
+    needs: [build, old]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        old-app: [closed, running]
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: windows-files, path: setup }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: old-setup, path: old }
+      - name: Install 1.10.0, then the new installer over it
+        shell: pwsh
+        env:
+          OLD_APP: ${{ matrix.old-app }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Check($what, $ok) { if (-not $ok) { throw "Failed: $what" }; Write-Host "ok: $what" }
+          function Install($folder) {
+            $setup = Get-ChildItem $folder -Filter *-Windows-Installer.exe | Select-Object -First 1
+            $p = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+            Check "$($setup.Name) ends with 0 (got $($p.ExitCode))" ($p.ExitCode -eq 0)
+          }
+          function Start-App($exe) {
+            $app = Start-Process $exe -PassThru
+            foreach ($i in 1..30) {
+              Start-Sleep 2
+              $app.Refresh()
+              if ($app.HasExited) { throw "$exe ended with $($app.ExitCode)" }
+              if ($app.MainWindowTitle) { Write-Host "Window: $($app.MainWindowTitle)"; return $app }
+            }
+            throw "$exe shows no window after 60 seconds"
+          }
+          function Stop-App($app) { Stop-Process -Id $app.Id -Force; $app.WaitForExit(); Start-Sleep 3 }
+          $oldDir = Join-Path $env:LOCALAPPDATA 'Studymanabu'
+          $oldExe = Join-Path $oldDir 'studymanabu.exe'
+          $newExe = Join-Path $env:LOCALAPPDATA 'LoreCraft\lorecraft.exe'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+          $oldKey = "$uninstall\Studymanabu"
+          $links = @(
+            (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Studymanabu.lnk'),
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Studymanabu.lnk'))
+          $marker = Join-Path $env:APPDATA 'studycraft\update-marker.txt'
+          function Check-Data { Check 'the marker in %APPDATA%\studycraft is unchanged' ((Get-FileHash $marker).Hash -eq $hash) }
+          function Check-Gone {
+            Check 'old folder is gone' (-not (Test-Path $oldDir))
+            Check 'old entry under Installed apps is gone' (-not (Test-Path $oldKey))
+            Check 'old shortcuts are gone' (-not (@($links | Where-Object { Test-Path $_ }).Count))
+          }
+
+          Install old
+          Check 'old app is installed' ((Test-Path $oldExe) -and (Test-Path $oldKey) -and (Test-Path $links[0]))
+          $old = Start-App $oldExe   # it creates its data folder
+          if ($env:OLD_APP -eq 'closed') { Stop-App $old }
+          Set-Content $marker 'must survive the update'
+          $hash = (Get-FileHash $marker).Hash
+
+          Install setup
+          Check 'new app is installed' ((Test-Path $newExe) -and (Test-Path "$uninstall\LoreCraft"))
+          Check-Data
+          if ($env:OLD_APP -eq 'running') {
+            $old.Refresh()
+            Check 'old app is still running' (-not $old.HasExited)
+            Check 'old program is left' (Test-Path $oldExe)
+            Check 'old uninstaller is left' (Test-Path (Join-Path $oldDir 'uninstall.exe'))
+            Check 'old entry is left' (Test-Path $oldKey)
+            Check 'old start menu shortcut is left' (Test-Path $links[0])
+            Stop-App $old
+            Install setup   # run again with the old app closed
+            Check-Data
+          }
+          Check-Gone
+          $new = Start-App $newExe
+          Check-Data
+          Stop-App $new

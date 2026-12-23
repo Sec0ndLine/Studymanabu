@@ -9,6 +9,7 @@ Dieselbe Liste zeigt die App unter „Was ist neu“.
 - Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst
 - Canvas: Das goldene Ausrufezeichen über den Minis ist kleiner und bewegt sich lebendiger
 - Canvas: Verschieben und Ziehen laufen flüssiger, auch wenn viel darauf liegt
+- Windows: Installierst du LoreCraft über Studymanabu, entfernt das Installationsprogramm die alte App samt Verknüpfungen. Ist sie noch offen, bittet es dich zuerst, sie zu schließen. Deine Daten fasst es nicht an
 
 ## 1.10.0 (22.12.2026)
 

@@ -35,6 +35,22 @@ if ([int]$parts[0] -lt 22 -or ([int]$parts[0] -eq 22 -and [int]$parts[1] -lt 13)
 }
 $nodeExe = $node.Source
 
+# --- Bis 1.10.0 hiess die App Studymanabu ---
+# Die alte Kopie mit ihrem eigenen Skript entfernen: Programmdateien, Verknuepfungen, PATH-Eintrag. Ohne -RemoveData, die Daten bleiben.
+$old = Join-Path $env:LOCALAPPDATA 'Programs\Studymanabu'
+$oldUninstall = Join-Path $old 'uninstall.ps1'
+if ($old -ne $InstallDir -and (Test-Path $oldUninstall)) {
+  # Laeuft die alte App noch, bleibt sie ganz stehen: ihr Entfernen-Skript wuerde den Server hart beenden.
+  $oldServer = Join-Path $old 'server.js'
+  $oldRuns = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($oldServer) }
+  if ($oldRuns) {
+    Write-Host 'Studymanabu laeuft noch und bleibt deshalb installiert. Schliesse die App und starte dieses Skript erneut.' -ForegroundColor Yellow
+  } else {
+    & $oldUninstall -InstallDir $old -StartMenuDir $StartMenuDir -StartupDir $StartupDir
+  }
+}
+
 # --- Dateien kopieren ---
 $src = Split-Path -Parent $PSScriptRoot
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
