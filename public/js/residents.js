@@ -422,6 +422,7 @@ export function residents(root, board, { onopen }) {
     if (rests && speaker !== r && look.who !== r) r.life.idle(now); else if (moving || lifted || r.visit || r.open) { if (r.life.busy(now)) r.life.stop(); r.life.later(3000); }
     const face = inHand ? null : r.life.face(now);
     r.art.paint(now, { gaze: r.gaze, jump: r.jump, mood: now < r.joy ? 1 : feeling(r.k.record), talk: speaker === r && box.talking(), arms: lifted ? 'flail' : r.visit ? 'up' : '', gape, only: inHand ? 'ground' : '', prop: rests && !face && now > r.joy ? busyWith(r, now) : '', ...face });
+    r.mark.place(now);
   }
   /** Somewhere in its area, if possible not on top of a card. */
   function stroll(r) {

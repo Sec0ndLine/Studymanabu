@@ -428,6 +428,7 @@ export function companion(root, board) {
     if (quietly) life.idle(now); else { if (life.busy(now) && (moving || drag?.on || visit)) life.stop(); life.later(2500); }
     const face = away2 ? null : life.face(now);
     art.paint(now, { gape: gapeAt(visit?.open, now), gaze, jump, mood: thinking ? 4 : asleep ? 2 : now < joyUntil ? 1 : feeling(pet.record), only: away2 ? 'ground' : seated ? '' : 'free', talk: box.talking(), prop: away2 || asleep || visit || face ? '' : busy(now), arms: drag?.on ? 'flail' : visit ? 'up' : '', ...face });
+    mark.place(now);
     if (!say.hidden && now > hideAt) { if (say.matches(':hover, :focus-within')) hideAt = now + 4000; else hush(); }
     if (say.hidden && !sits() && !asleep && !away2 && talks() && now > talkAt && ready && !board.typing() && now - typedAt > 6000 && document.hasFocus() && !document.querySelector('.modal-back, dialog[open], .menu')) {
       talkAt = now + 60000; if (board.items().length) talk(false);
