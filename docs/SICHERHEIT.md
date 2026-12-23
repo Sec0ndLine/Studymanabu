@@ -19,13 +19,16 @@ Regeln für alle, die am Code arbeiten (Menschen und KI-Sitzungen). Jede Regel h
 - Die CSP lädt nur eigene Inhalte, auch keine Bilder aus dem Internet (sie könnten verraten, wann du lernst).
 - Nutzertexte nur über `render()`/`esc()` aus `markup.js` in HTML einsetzen.
 
-## Vor dem Import fremder Kartensets (noch nicht gebaut)
-1. Eigenes Datenformat mit fester Feldliste; unbekannte Felder verwerfen, Längen und Anzahl begrenzen.
-2. IDs beim Import neu vergeben, damit ein Set keine vorhandenen Notizen überschreibt.
-3. Bilder nur als PNG, JPEG, GIF oder WebP, kein SVG, keine Internetadressen.
-4. Animationen als Daten (Bausteine mit Parametern), nie als Code.
-5. Fremde Texte gelten für die KI als Daten. Importierte Karten kennzeichnen, Änderungen weiterhin nur mit Bestätigung.
-6. Vor jedem Import eine Sicherung anlegen.
+## Import aus Anki
+
+Die Datei gilt als fremd (`zip.js`, `sqlite.js`, `zstd.js`, `ankiRead.js`, `ankiHtml.js`, `ankiImport.js`):
+
+1. Gelesen wird in der Seite selbst. Nichts wird hochgeladen, kein Name aus dem Archiv wird als Dateipfad benutzt.
+2. Grenzen für Dateigröße, entpackte Größe, Anzahl der Einträge, Notizen und Karten, Tiefe und Seitenschleifen. Fehlerhafte Dateien enden in einer Meldung, ohne halben Import.
+3. Feste Feldliste, neue IDs, vorhandene Notizen werden nie überschrieben. Importierte Karten tragen das Feld `anki`.
+4. HTML wird zu reinem Text mit den eigenen Auszeichnungen; Skripte und Stile fallen weg. Angezeigt wird weiter nur über `render()`.
+5. Bilder nur als PNG, JPEG, GIF oder WebP (am Inhalt geprüft), kein SVG, keine Internetadressen. `render()` zeigt nur Bilder aus `/files/`.
+6. Vor jedem Import wird eine Sicherung angelegt; schlägt sie fehl, wird nichts importiert.
 
 ## Arbeiten am Code
 - Vor dem Bearbeiten `git status`: Fremde, nicht festgehaltene Änderungen bedeuten, dass noch jemand daran arbeitet. Dann nicht bauen und nicht installieren.

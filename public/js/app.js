@@ -17,6 +17,7 @@ import { mountReview } from './review.js';
 import { enterView, fadeAway, growRings, rollNumber, unfold } from './motion.js';
 import { scopeName } from './homes.js';
 import { mountFlashcards, showCards, TABS } from './flashcards.js';
+import { openAnkiImport, watchAnkiDrop } from './ankiUI.js';
 import { cardDialog, deckDialog, deckColor, deckMenu, privateItem, undoToast } from './cardui.js';
 import { migrate } from './decks.js';
 import * as AV from './aiview.js';
@@ -51,6 +52,7 @@ const app = {
   },
   review(scope) { go(scope ? `#/review/${scope}` : '#/review'); },
   aiCards(src) { aiCardsDialog(app, src); },
+  importAnki(file) { openAnkiImport(app, file); },
   settings(tab) { openSettings(tab); },
   context() {
     if (!current) return { kind: null };
@@ -639,6 +641,8 @@ const cardsMenu = () => [
   '-',
   { label: t('Jetzt üben'), icon: symbol('play', 16), run: () => app.review(null) },
   { label: t('Alle Karten ansehen'), run: () => go('#/cards/table') },
+  '-',
+  { label: t('Aus Anki importieren …'), run: () => app.importAnki() },
 ];
 const boardsMenu = () => [
   { label: t('Neues Canvas'), icon: symbol('board', 16), run: () => newDoc('board') },
@@ -715,6 +719,7 @@ function openPalette(opts = {}) {
     { label: _t('Karteikarten: Tabelle'), run: () => go('#/cards/table') },
     { label: _t('Karteikarten: Statistik'), run: () => go('#/cards/stats') },
     { label: _t('Karteikarten: Prüfungen'), run: () => go('#/cards/exams') },
+    { label: _t('Aus Anki importieren …'), run: () => app.importAnki() },
     { label: _t('Jetzt üben'), run: () => app.review(null) },
     { label: _t('KI-Tutor öffnen'), run: () => app.tutor.open() },
     { label: _t('Einstellungen'), run: () => openSettings() },
@@ -779,7 +784,7 @@ function pickFrom(title, items, cb) {
 // ---------- settings ----------
 function startIntro() { introduction(app, () => { drawSide(); drawTree(); if (current?.kind !== 'review') route(); }); }
 function openSettings(tab) {
-  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown, intro: startIntro });
+  return openSettingsSheet(tab, { route, updateNav, applyTheme, exportMarkdown, intro: startIntro, importAnki: () => app.importAnki() });
 }
 
 function exportMarkdown() {
@@ -849,6 +854,7 @@ setInterval(updateNav, 60000);
   installPause();
   updateSaveState();
   route();
+  watchAnkiDrop(app);
   setTimeout(() => maybeShowWhatsNew(openSettings), 600);
   if (brandNew) setTimeout(firstStart, 700, (v) => { chooseLanguage(v); route(); }, startIntro);
   resumeAchievements();

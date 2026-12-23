@@ -105,6 +105,8 @@ export function cardDialog({ deckId, nodeId, front = '', after } = {}) {
   const pick = node ? null : deckPicker({ value: deckId });
   const front$ = h('textarea', { rows: 3 }); front$.value = f.front;
   const back$ = h('textarea', { rows: 3 }); back$.value = f.back;
+  const extra$ = node?.extra ? h('textarea', { rows: 2 }) : null;
+  if (extra$) extra$.value = node.extra;
   const frontLabel = h('span', {}, _t('Vorderseite'));
   const backField = h('label', { class: 'field' }, h('span', {}, _t('Rückseite')), back$);
   const gapBtn = h('button', { class: 'btn', type: 'button', onclick: () => {
@@ -123,7 +125,7 @@ export function cardDialog({ deckId, nodeId, front = '', after } = {}) {
   sync();
 
   function save(close, again) {
-    const fields = { type, front: front$.value, back: back$.value };
+    const fields = { type, front: front$.value, back: back$.value, extra: extra$?.value };
     const fail = (msg, el) => { toast(msg, { error: true }); el.focus(); };
     if (!fields.front.trim()) return fail(type === 'cloze' ? _t('Bitte einen Text eingeben') : _t('Bitte die Vorderseite ausfüllen'), front$);
     if (type !== 'cloze' && !fields.back.trim()) return fail(_t('Bitte die Rückseite ausfüllen'), back$);
@@ -139,6 +141,8 @@ export function cardDialog({ deckId, nodeId, front = '', after } = {}) {
     pick ? h('div', { class: 'field' }, h('span', {}, _p('Stapel', 'Deck')), pick.el) : null,
     h('div', { class: 'field' }, h('span', {}, _t('Art')), chips),
     h('label', { class: 'field' }, frontLabel, front$), gapRow, backField,
+    extra$ ? h('label', { class: 'field' }, h('span', {}, _t('Zusatz (unter der Antwort)')), extra$) : null,
+    node?.anki ? h('small', { class: 'hint' }, _t('Aus Anki importiert.'), ' ') : null,
     h('small', { class: 'hint' }, node ? _t('Strg+Eingabe speichert.') : _t('Strg+Eingabe speichert und öffnet gleich die nächste Karte.'))), [
     { label: _t('Abbrechen'), class: 'ghost', run: (c) => c() },
     node ? null : { label: _t('Speichern & nächste'), run: (c) => save(c, true) },
@@ -238,6 +242,7 @@ export function deckMenu(x, y, deckId, { app, after, show }) {
     { label: _t('Üben'), run: () => app.review(deckId) },
     { label: _t('Karten ansehen'), run: () => show(deckId) },
     { label: _t('Neue Karte …'), run: () => cardDialog({ deckId, after }) },
+    { label: _t('Aus Anki importieren …'), run: () => app.importAnki() },
     '-',
     { label: _t('Umbenennen / Farbe …'), run: () => deckDialog(deckId, after) },
     { label: paused ? _t('Fortsetzen') : _t('Pausieren'), run: () => { S.putNode(deckId, { priority: paused ? undefined : 'paused' }); after?.(); } },

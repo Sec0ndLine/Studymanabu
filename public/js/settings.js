@@ -16,6 +16,7 @@ import { pauseOn, pauseFest, pauseNeu } from './pauseHelper.js';
 // Neuigkeiten je Version (neueste zuerst). Bei jedem Update hier ergänzen.
 export const CHANGELOG = [
   { v: '1.10.0', date: '22.12.2026', items: [
+    'Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst',
     'Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu',
     'Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei',
     'Canvas steht jetzt oben in der Leiste neben Karteikarten und zeigt deine Flächen als kleine Bilder',
@@ -700,7 +701,8 @@ async function buildRows(ctx, put, flash, rerender) {
       stats,
       h('div', { class: 'set-actions' },
         h('button', { class: 'set-btn primary', onclick: async (e) => { e.currentTarget.disabled = true; const r = await api('/api/backup', { method: 'POST' }); ACH.unlock('sicher'); const d = await r.json(); flash(t('Gesichert')); toast(t('Sicherung: {f}', { f: d.file.split(/[\\/]/).pop() })); await load(); e.target.disabled = false; } }, t('Jetzt sichern')),
-        h('button', { class: 'set-btn', onclick: () => { deps.exportMarkdown(); flash(t('Export gestartet')); } }, t('Alles als Markdown exportieren'))),
+        h('button', { class: 'set-btn', onclick: () => { deps.exportMarkdown(); flash(t('Export gestartet')); } }, t('Alles als Markdown exportieren')),
+        h('button', { class: 'set-btn', onclick: () => { ctx.close(); deps.importAnki(); } }, t('Aus Anki importieren …'))),
       h('div', { class: 'set-group' }, h('h3', {}, t('Zweiter Sicherungsort')),
         h('p', { class: 'set-note' }, t('Ordner auf einem anderen Laufwerk. Jede Sicherung wird zusätzlich dorthin kopiert. Leer lassen zum Ausschalten.')),
         h('div', { class: 'set-inline' }, second, h('button', { class: 'set-btn', onclick: saveTarget }, t('Übernehmen'))), secondInfo),
@@ -708,6 +710,7 @@ async function buildRows(ctx, put, flash, rerender) {
     return box;
   } });
   add({ sec: 'data', title: 'Datenordner', keys: 'speicherort ordner pfad sqlite datenbank data folder location path database', hint: S.meta.dataDir || '', ctl: () => '', hidden: true });
+  add({ sec: 'data', title: 'Aus Anki importieren', keys: 'anki apkg colpkg import importieren stapel karten übernehmen decks cards', hint: 'Stapel, Karten, Bilder und Lernstand aus einer .apkg- oder .colpkg-Datei.', ctl: () => h('button', { class: 'set-btn', onclick: () => { ctx.close(); deps.importAnki(); } }, t('Öffnen')), hidden: true });
   add({ sec: 'data', title: 'Sicherung', keys: 'backup sichern wiederherstellen export markdown backups restore', hint: 'Im Bereich „Daten“: jetzt sichern, Sicherungen wiederherstellen, als Markdown exportieren.', ctl: () => h('button', { class: 'set-btn', onclick: () => { document.querySelector('.set-nav-item[data-s="data"]')?.click(); } }, t('Öffnen')), hidden: true });
 
   // ---- Über ----

@@ -173,6 +173,17 @@ export function putNode(id, patch, opts = {}) {
   }, opts);
 }
 
+/**
+ * Many new notes with exactly these cards, as one step (an import). putNode would look up the cards after
+ * every note, which takes minutes with thousands of them. Existing records are never overwritten.
+ */
+export function addMany(newNodes, newCards) {
+  tx(() => {
+    for (const n of newNodes) if (!nodes.has(n.id)) raw('n', n.id, n);
+    for (const c of newCards) if (!cards.has(c.id)) raw('c', c.id, c);
+  });
+}
+
 export function deleteNode(id) {
   tx(() => {
     const gone = new Set([...descendants(id), id]);
@@ -273,10 +284,16 @@ function enqueue(ops) {
   saveTimer = setTimeout(flush, 250);
 }
 
+/** Only the last state of each record: dragging many items leaves one change per item for every movement of the mouse. */
+function latest(ops) {
+  const last = new Map();
+  for (const op of ops) { const key = op.t === 'r' ? op : op.t + ':' + (op.id ?? op.k); last.delete(key); last.set(key, op); }
+  return [...last.values()];
+}
 export async function flush() {
   if (saving || halted || !pending.length) return;
   saving = true;
-  const batch = pending;
+  const batch = latest(pending);
   pending = [];
   try {
     const res = await api('/api/ops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: batch }) });

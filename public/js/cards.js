@@ -15,7 +15,8 @@
 // user's decision: `node.card` (see wantedCards).
 //
 // Cards written directly into a deck have `cardType` ('f' | 'both' | 'cloze') and keep their two
-// sides in `text` and `back`, so any separator typed there is plain text.
+// sides in `text` and `back`, so any separator typed there is plain text. An optional `extra` is shown
+// below the answer, whichever side is asked (hints and tags of imported cards).
 
 export const CLOZE_GAP = '';      // rendered as [...]
 export const CLOZE_OPEN = '';     // start of the revealed answer
@@ -95,7 +96,8 @@ export function wantedCards(node) {
 /** One line of text for a note, including the second side of a deck card (search, export). */
 export function noteText(node) {
   const t = node?.text || '';
-  return node?.cardType && node.cardType !== 'cloze' ? `${t} ${node.cardType === 'both' ? '::' : '>>'} ${node.back || ''}` : t;
+  const line = node?.cardType && node.cardType !== 'cloze' ? `${t} ${node.cardType === 'both' ? '::' : '>>'} ${node.back || ''}` : t;
+  return node?.extra ? `${line} ${node.extra}` : line;
 }
 
 const stripClozeBraces = (t) => t.replace(CLOZE, '$1');
@@ -107,6 +109,7 @@ const stripClozeBraces = (t) => t.replace(CLOZE, '$1');
  */
 export function cardFaces(node, card, childTexts = []) {
   const text = node.text || '';
+  const below = (answer) => (node.extra ? `${answer}\n${node.extra}` : answer);
   if (card.kind === 'c') {
     const all = clozes(text);
     const target = all.find((c) => c.key === card.key);
@@ -120,9 +123,9 @@ export function cardFaces(node, card, childTexts = []) {
       pos = c.end;
     }
     front += text.slice(pos); back += text.slice(pos);
-    return { front, back, list: null, cloze: true };
+    return { front, back: below(back), list: null, cloze: true };
   }
-  if (node.cardType) return card.kind === 'f' ? { front: text, back: node.back || '', list: null } : { front: node.back || '', back: text, list: null };
+  if (node.cardType) return card.kind === 'f' ? { front: text, back: below(node.back || ''), list: null } : { front: node.back || '', back: below(text), list: null };
   const split = splitCard(text);
   if (!split) return null;
   const left = stripClozeBraces(split.left), right = stripClozeBraces(split.right);

@@ -378,6 +378,7 @@ export function mountBoard(view, boardId, app) {
   // ---------- render loop ----------
   function resize() {
     const r = root.getBoundingClientRect();
+    bgKey = '';                       // a new size empties the canvas
     W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(window.devicePixelRatio || 1, 2.5);
     for (const c of [bg, fg]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
     const mr = minimap.getBoundingClientRect();
@@ -387,6 +388,7 @@ export function mountBoard(view, boardId, app) {
   }
   const ro = new ResizeObserver(resize);
   ro.observe(root);
+  bg.addEventListener('contextrestored', () => { bgKey = ''; dirty = true; }); // after a reset of the graphics driver it is empty
 
   function loop(now) {
     if (destroyed) return;
@@ -409,7 +411,8 @@ export function mountBoard(view, boardId, app) {
     drawBackground(vis);
     syncDom(vis);
     drawForeground(vis);
-    zoomLabel.textContent = C.zoomLabel(cam.z);
+    const zoom = C.zoomLabel(cam.z);
+    if (zoomLabel.textContent !== zoom) zoomLabel.textContent = zoom; // writing the same text again costs a layout of the page
     hint.hidden = boardItems().length > 0 || tool !== 'select' || !!training;
     masks.draw(training ? [] : vis, tool === 'cover');
     if (training) practice.draw();
@@ -419,10 +422,14 @@ export function mountBoard(view, boardId, app) {
     if (showMinimap) drawMinimapSoon();
   }
 
+  let bgKey = '';                     // view and colours the grid was drawn for; '' when small items lie on it as well
   function drawBackground(vis) {
+    const mode = S.settings.grid || 'dots', small = vis.some((it) => DOM_TYPES.has(it.type) && it.type !== 'frame' && rectOf(it).w * cam.z < LOD_PX);
+    const key = small ? '' : [cam.x, cam.y, cam.z, bg.width, bg.height, W, H, mode, colors.grid].join();
+    if (key && key === bgKey) return; // something moved, but not the view
+    bgKey = key;
     bgx.setTransform(DPR, 0, 0, DPR, 0, 0);
     bgx.clearRect(0, 0, W, H);
-    const mode = S.settings.grid || 'dots';
     if (mode !== 'none') {
       const g = C.gridLevels(cam.z, mode === 'dots' ? 22 : 18);
       drawGrid(g.step * 10, 1, 1.6, mode);
@@ -512,7 +519,8 @@ export function mountBoard(view, boardId, app) {
   }
 
   function signature(it) {
-    let s = JSON.stringify(it.type === 'note' || it.type === 'text' ? { ...it, h: 0 } : it);
+    // Where it lies does not change its content: a dragged item is moved, not built again.
+    let s = JSON.stringify({ ...it, x: 0, y: 0, ...(it.type === 'note' || it.type === 'text' ? { h: 0 } : {}) });
     if (it.type === 'note') {
       const n = S.nodes.get(it.node);
       s += '|' + (n ? n.text + '|' + (n.private ? 1 : 0) + '|' + childPreview(it).map((c) => c.text).join('\u0001') + '|' + cardFlag(it.node) : 'missing');

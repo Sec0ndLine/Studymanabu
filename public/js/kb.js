@@ -236,6 +236,7 @@ export function newIntroducedToday(now = Date.now()) {
   const start = new Date(now); start.setHours(0, 0, 0, 0);
   const seenBefore = new Set(), today = new Set();
   for (const [card, ts] of S.reviews) {
+    if (S.cards.get(card)?.known) continue; // imported with its learning progress: not new, though there is no history here
     if (ts < start.getTime()) seenBefore.add(card);
     else if (!seenBefore.has(card)) today.add(card);
   }
