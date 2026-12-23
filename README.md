@@ -184,7 +184,7 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture overview](do
 
 These are plans without dates:
 
-- [ ] Import from Anki and Markdown
+- [ ] Import from Markdown
 - [ ] Reading PDFs with highlights
 - [ ] Sync between devices
 - [ ] A phone app

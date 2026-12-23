@@ -56,6 +56,27 @@ Put a space before the sign. The line becomes a card when you right-click it and
 
 **Streak and freezes.** A day counts when you answered enough cards. For every six days in a row you get a freeze, at most two. It saves your streak if you miss a day.
 
+### Import from Anki
+
+Choose **Import from Anki…** on the flashcards page, in the right-click menu on **Flashcards** or under **Settings › Data**, or drop an `.apkg` or `.colpkg` file on the window. You first see what is in the file and choose the decks. Nothing is saved before you confirm, a backup is made first, and the whole import can be undone. The file is read on your computer; nothing is sent anywhere. Old and new Anki export formats both work.
+
+**What comes along**
+
+- Decks. A subdeck becomes its own deck, named like `Japanese / Words`.
+- Basic, reversed and fill-in-the-blank notes. Other note types are turned into cards through their templates.
+- Bold, italic, lists, line breaks, code, simple formulas, tags and PNG, JPEG, GIF and WebP pictures.
+- Learning progress, if you leave **Keep learning progress** ticked: state, due date, interval, lapses and suspended cards. With FSRS in Anki, stability and difficulty are taken as they are; without it they are worked out from interval and ease.
+
+**What does not**
+
+- Sound (the card says “[Sound]”), SVG pictures, pictures from the internet and image occlusion cards.
+- Colours, fonts, styling and scripts of templates.
+- Your review history, so that your streak and statistics stay honest. Anki’s FSRS settings are not taken over either.
+- Fill-in-the-blank notes with hints or repeated numbers become question cards, one for each number.
+- Fields longer than 20,000 characters are cut.
+
+Importing the same file again adds only what is new. Cards you already have are left as you changed them.
+
 ## Minis
 
 Minis are small pixel creatures. They hatch from eggs, and each one looks different.

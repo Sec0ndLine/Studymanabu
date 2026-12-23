@@ -182,7 +182,7 @@ Der Einstieg steht in [CONTRIBUTING.md](CONTRIBUTING.md) und im [Überblick zum 
 
 Das sind Pläne ohne Termin:
 
-- [ ] Import aus Anki und Markdown
+- [ ] Import aus Markdown
 - [ ] PDFs lesen und markieren
 - [ ] Abgleich zwischen Geräten
 - [ ] Eine App fürs Telefon

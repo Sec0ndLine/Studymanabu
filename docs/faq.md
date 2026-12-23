@@ -19,7 +19,7 @@ Yes, on Windows 10 and 11. Download `Studymanabu-…-Windows-Installer.exe` and 
 No. A phone app is planned, without a date.
 
 **Can I import my Anki decks?**
-Not yet. It is on the list.
+Yes. Choose **Import from Anki…** on the flashcards page or under **Settings › Data**, or drop an `.apkg` or `.colpkg` file on the window. [What comes along and what does not](features.md#import-from-anki).
 
 **Can I use it on two computers?**
 There is no sync. You can move your data: close the app, copy the [data folder](privacy-and-security.md#where-your-data-is) to the other computer, and only then open the app there. Do not work on both at the same time, because the copies cannot be merged.
