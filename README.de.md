@@ -2,9 +2,11 @@
 
 <img src="public/icon-192.png" width="88" alt="">
 
-# Studymanabu
+# LoreCraft
 
-**Notizen, ein unendliches Canvas und Karteikarten in einer App, die dir gehört.**
+### Lernen mit Minis
+
+Notizen, ein unendliches Canvas und Karteikarten in einer App, die dir gehört.
 
 [![Tests](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sec0ndLine/Studymanabu/actions/workflows/tests.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-842d41)](LICENSE)
@@ -20,13 +22,13 @@
 
 </div>
 
-Du schreibst Notizen, ordnest sie auf einem Canvas und machst aus dem Wichtigen Karteikarten. Studymanabu plant dann, wann du welche Karte wieder siehst. Alles liegt auf deinem Rechner. *Manabu* (学ぶ) ist Japanisch und heißt „lernen“.
+Du schreibst Notizen, ordnest sie auf einem Canvas und machst aus dem Wichtigen Karteikarten. LoreCraft plant dann, wann du welche Karte wieder siehst. Alles liegt auf deinem Rechner.
 
 ## Ist das etwas für dich?
 
 **Ja, wenn du** für Prüfungen lernst, eine Sprache lernst oder dir selbst etwas beibringst, mit Pfeilen und Platz besser denkst als in langen Listen und deine Notizen auf dem eigenen Rechner behalten willst.
 
-**Noch nicht, wenn du** den Abgleich zwischen Geräten, eine App fürs Telefon oder gemeinsame Notizbücher brauchst. Das kann Studymanabu heute nicht.
+**Noch nicht, wenn du** den Abgleich zwischen Geräten, eine App fürs Telefon oder gemeinsame Notizbücher brauchst. Das kann LoreCraft heute nicht.
 
 ## Was besonders ist
 
@@ -137,9 +139,9 @@ Fertige Dateien erscheinen unter [Releases](https://github.com/Sec0ndLine/Studym
 
 | System | Datei | So geht es |
 |---|---|---|
-| **Windows 10 und 11** | `Studymanabu-…-Windows-Installer.exe` | doppelklicken und den Schritten folgen |
-| Debian, Ubuntu, Mint | `Studymanabu_…_amd64.deb` | `sudo apt install ./Studymanabu_…_amd64.deb` |
-| Andere Linux-Systeme | `Studymanabu_…_amd64.AppImage` | ausführbar machen und starten |
+| **Windows 10 und 11** | `LoreCraft-…-Windows-Installer.exe` | doppelklicken und den Schritten folgen |
+| Debian, Ubuntu, Mint | `LoreCraft_…_amd64.deb` | `sudo apt install ./LoreCraft_…_amd64.deb` |
+| Andere Linux-Systeme | `LoreCraft_…_amd64.AppImage` | ausführbar machen und starten |
 
 > [!NOTE]
 > Die App startet auf Englisch. Auf Deutsch stellst du sie gleich im ersten Fenster um oder später unter **Settings › Appearance › Language › Deutsch**.
@@ -172,7 +174,7 @@ Das Ergebnis liegt in `app/fertig/`.
 Dieselbe Oberfläche läuft im Browser mit Node.js ab 22.13. Mit npm musst du nichts installieren.
 
 ```sh
-node server.js --open --data ~/studymanabu-test   # zum Ausprobieren immer ein eigener Ordner
+node server.js --open --data ~/lorecraft-test   # zum Ausprobieren immer ein eigener Ordner
 node --test test/*.test.js
 ```
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Removes Studymanabu for the current user. Your data (~/.local/share/studycraft) stays,
+# Removes LoreCraft for the current user. Your data (~/.local/share/studycraft) stays,
 # unless you pass --remove-data.
 #
 #   sh ~/.local/share/studycraft-app/linux/uninstall.sh
@@ -23,7 +23,7 @@ rm -rf "$DATA_HOME/studycraft-app"
 
 if [ "${1:-}" = "--remove-data" ]; then
   rm -rf "$DATA_HOME/studycraft"
-  echo "Studymanabu und alle Daten wurden entfernt."
+  echo "LoreCraft und alle Daten wurden entfernt."
 else
-  echo "Studymanabu wurde entfernt. Deine Daten bleiben in $DATA_HOME/studycraft"
+  echo "LoreCraft wurde entfernt. Deine Daten bleiben in $DATA_HOME/studycraft"
 fi

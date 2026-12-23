@@ -1,4 +1,4 @@
-# Sicherheit in Studymanabu
+# Sicherheit in LoreCraft
 
 Regeln für alle, die am Code arbeiten (Menschen und KI-Sitzungen). Jede Regel hat Tests.
 

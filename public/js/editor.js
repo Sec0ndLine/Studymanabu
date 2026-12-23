@@ -54,7 +54,7 @@ export function setCaret(el, offset) {
   sel.removeAllRanges();
   sel.addRange(r);
 }
-// raw text copied from inside a line: pasted back in Studymanabu with its formatting, elsewhere as plain text
+// raw text copied from inside a line: pasted back in LoreCraft with its formatting, elsewhere as plain text
 let textClip = null;
 /** Text offset of a DOM point inside el (hidden format characters count, like in the stored text). */
 function rawOffset(el, node, off) {
@@ -89,7 +89,7 @@ function rawWithFormat(t, s, e, marks) {
 }
 const textOf = (el) => el.textContent.replace(/ /g, ' ');
 
-// ---------- clipboard: blocks keep their structure when copied inside Studymanabu ----------
+// ---------- clipboard: blocks keep their structure when copied inside LoreCraft ----------
 let clip = null; // { text, tree } of the last copied blocks
 const COPY_SKIP = new Set(['id', 'parent', 'pos', 'created', 'updated', 'folder']);
 function snapshot(id, top = false) {
@@ -431,7 +431,7 @@ export function mountEditor(view, docId, app) {
       e.preventDefault();
       const r = getRange(el) || { start: getCaret(el), end: getCaret(el) };
       if (!text.includes('\n') && !own) {
-        // one line replaces the selection; text copied inside Studymanabu keeps its formatting
+        // one line replaces the selection; text copied inside LoreCraft keeps its formatting
         const ins = textClip && textClip.plain === text ? textClip.raw : text;
         const t = S.nodes.get(id)?.text || '';
         applyEdit({ el, id }, { text: t.slice(0, r.start) + ins + t.slice(r.end), s: r.start + ins.length, e: r.start + ins.length });

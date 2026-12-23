@@ -23,8 +23,9 @@ export function chooseLanguage(to) {
   }, { undo: false });
 }
 const SAMPLES = [
-  'Willkommen bei Studymanabu',
-  'Studymanabu verbindet Notizen, ein unendliches Canvas und Karteikarten.',
+  'Willkommen bei LoreCraft',
+  'Lernen mit Minis',
+  'LoreCraft verbindet Notizen, ein unendliches Canvas und Karteikarten.',
   'Karteikarten legst du selbst an: unter „Karteikarten › Stapel“ oder per Rechtsklick auf einen Punkt. Zum Ausprobieren:',
   'Was bedeutet FSRS >> Free Spaced Repetition Scheduler, ein moderner Wiederhol-Algorithmus',
   'Spaced Repetition :: Wiederholen in wachsenden Abständen, kurz bevor man vergisst',
@@ -45,9 +46,10 @@ const SAMPLES = [
 function seed() {
   const doc = S.uid(), board = S.uid();
   S.tx(() => {
-    S.putNode(doc, { parent: null, pos: 1, text: _t('Willkommen bei Studymanabu') });
+    S.putNode(doc, { parent: null, pos: 1, text: _t('Willkommen bei LoreCraft') });
     const lines = [
-      [_t('Studymanabu verbindet Notizen, ein unendliches Canvas und Karteikarten.'), []],
+      [_t('Lernen mit Minis'), []],
+      [_t('LoreCraft verbindet Notizen, ein unendliches Canvas und Karteikarten.'), []],
       [_t('Karteikarten legst du selbst an: unter „Karteikarten › Stapel“ oder per Rechtsklick auf einen Punkt. Zum Ausprobieren:'), [
         _t('Was bedeutet FSRS >> Free Spaced Repetition Scheduler, ein moderner Wiederhol-Algorithmus'),
         _t('Spaced Repetition :: Wiederholen in wachsenden Abständen, kurz bevor man vergisst'),

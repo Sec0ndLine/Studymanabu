@@ -1,4 +1,4 @@
-/* Studymanabu canvas */
+/* LoreCraft canvas */
 .board {
   --float-shadow: 0 2px 4px #2c17200a, 0 10px 28px #32192713, 0 1px 0 #fff2 inset;
   background: color-mix(in srgb, var(--board) 45%, var(--bg));

@@ -2,9 +2,16 @@
 
 Dieselbe Liste zeigt die App unter „Was ist neu“.
 
+## 1.11.0 (23.12.2026)
+
+- Studymanabu heißt jetzt LoreCraft, mit dem Untertitel „Lernen mit Minis“. „Lore“ ist überliefertes Wissen (verwandt mit „Lehre“), „Craft“ heißt, etwas daraus zu machen
+- Deine Notizen, Karten, Minis und Sicherungen bleiben, wie und wo sie sind
+- Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst
+- Canvas: Das goldene Ausrufezeichen über den Minis ist kleiner und bewegt sich lebendiger
+- Canvas: Verschieben und Ziehen laufen flüssiger, auch wenn viel darauf liegt
+
 ## 1.10.0 (22.12.2026)
 
-- Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst
 - Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu
 - Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei
 - Canvas steht jetzt oben in der Leiste neben Karteikarten und zeigt deine Flächen als kleine Bilder

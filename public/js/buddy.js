@@ -56,5 +56,6 @@ export function firstStart(setLanguage,then=()=>{}){
  const end=()=>{n.stop();box.remove();if(!again)then()}
  n=nest(state,save,{done:()=>box.close(),later:()=>box.close()})
  const pick=h('div',{class:'set-seg eggLang',role:'radiogroup','aria-label':'Language / Sprache'},[['en','English'],['de','Deutsch']].map(([v,name])=>h('button',{type:'button',role:'radio',lang:v,'aria-checked':String(v===lang()),onclick(){if(v===lang())return;again=true;box.close();setLanguage(v);firstStart(setLanguage,then)}},name)))
- box.append(pick,n.el);box.addEventListener('close',end);document.body.append(box);box.showModal();n.el.querySelector('.egg')?.focus()
+ const brand=h('div',{class:'eggBrand'},h('b',{translate:'no'},'LoreCraft'),h('span',{},_t('Lernen mit Minis')))
+ box.append(pick,brand,n.el);box.addEventListener('close',end);document.body.append(box);box.showModal();n.el.querySelector('.egg')?.focus()
 }

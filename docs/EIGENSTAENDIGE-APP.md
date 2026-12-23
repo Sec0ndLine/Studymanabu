@@ -1,6 +1,6 @@
 # Die eigenständige App
 
-Seit 1.0.0 braucht Studymanabu weder Electron noch Node.js.
+Seit 1.0.0 braucht LoreCraft weder Electron noch Node.js.
 
 | Teil | Ort | Aufgabe |
 |---|---|---|

@@ -26,7 +26,7 @@ export function errorText(e) {
     damaged: _t('Die Datei ist beschädigt oder unvollständig. Exportiere sie in Anki noch einmal.'),
     encrypted: _t('Diese Datei ist verschlüsselt oder ungewöhnlich gepackt. Exportiere sie direkt aus Anki noch einmal.'),
     method: _t('Diese Datei ist verschlüsselt oder ungewöhnlich gepackt. Exportiere sie direkt aus Anki noch einmal.'),
-    newer: _t('Diese Datei stammt aus einer Anki-Version, deren Format Studymanabu noch nicht kennt. Exportiere in Anki noch einmal und hake „Ältere Anki-Versionen unterstützen“ an.'),
+    newer: _t('Diese Datei stammt aus einer Anki-Version, deren Format LoreCraft noch nicht kennt. Exportiere in Anki noch einmal und hake „Ältere Anki-Versionen unterstützen“ an.'),
     tooBig: _t('Die Datei ist zu groß. Exportiere in Anki einzelne Stapel.'),
     mediaTooBig: _t('Die Datei ist zu groß. Exportiere in Anki einzelne Stapel.'),
     tooMany: _t('Die Datei enthält zu viele Karten. Exportiere in Anki einzelne Stapel.'),
@@ -194,7 +194,7 @@ function start(app, file) {
       pick.skipped ? h('p', {}, tn('{n} Karte war schon da und wurde übersprungen.', '{n} Karten waren schon da und wurden übersprungen.', pick.skipped, { n: num(pick.skipped) })) : null,
       stored ? h('p', {}, tn('{n} Bild gespeichert.', '{n} Bilder gespeichert.', stored)) : null,
       lines.length ? h('ul', { class: 'anki-notes' }, lines.map((l) => h('li', {}, l))) : null,
-      saved ? null : h('p', { class: 'anki-error', role: 'alert' }, _t('Noch nicht gespeichert. Studymanabu versucht es weiter; lass das Fenster offen.')),
+      saved ? null : h('p', { class: 'anki-error', role: 'alert' }, _t('Noch nicht gespeichert. LoreCraft versucht es weiter; lass das Fenster offen.')),
     ], [
       count ? button(_t('Rückgängig'), 'ghost', () => {
         if (undo() === false) toast(_t('Inzwischen wurde etwas anderes geändert. Rückgängig geht hier nicht mehr.'));
@@ -213,7 +213,7 @@ function lossLines(plan, items, data) {
   for (const it of items) for (const k of Object.keys(sum)) for (const name of it.loss[k]) sum[k].add(name);
   const { lost } = plan, out = [];
   const add = (n, one, many) => { if (n) out.push(tn(one, many, n, { n: num(n) })); };
-  add(sum.sound.size, '{n} Tondatei: Studymanabu spielt noch keinen Ton ab. Auf der Karte steht „[Ton]“.', '{n} Tondateien: Studymanabu spielt noch keinen Ton ab. Auf den Karten steht „[Ton]“.');
+  add(sum.sound.size, '{n} Tondatei: LoreCraft spielt noch keinen Ton ab. Auf der Karte steht „[Ton]“.', '{n} Tondateien: LoreCraft spielt noch keinen Ton ab. Auf den Karten steht „[Ton]“.');
   add(sum.missing.size, '{n} Bild fehlt in der Datei.', '{n} Bilder fehlen in der Datei.');
   add(sum.remote.size, '{n} Bild aus dem Internet wird nicht geladen.', '{n} Bilder aus dem Internet werden nicht geladen.');
   add(sum.svg.size, '{n} SVG-Bild wird aus Sicherheitsgründen nicht übernommen.', '{n} SVG-Bilder werden aus Sicherheitsgründen nicht übernommen.');

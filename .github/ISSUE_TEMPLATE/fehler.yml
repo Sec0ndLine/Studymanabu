@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown in the settings under “About Studymanabu”.
+      description: Shown in the settings under “About LoreCraft”.
     validations: { required: true }
   - type: dropdown
     id: system

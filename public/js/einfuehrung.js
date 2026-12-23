@@ -122,7 +122,7 @@ function tourSteps(app, boardId) {
     { title: 'Dein Mini saugt Bereiche auf', text: 'Klick mit rechts in einen Bereich und wähle „Bereich vom Mini aufsaugen lassen“. Es merkt sich alles darin und fragt dich später ab. Zurück bekommst du es jederzeit.', target: () => null, enter: goBoard, skip: () => !activeMini() || !S.itemsOf(boardId).some((it) => it.type === 'frame'), done: () => S.itemsOf(boardId).some((it) => it.eaten) },
     { title: 'Dein Mini hat Aufträge', text: 'Schwebt ein goldenes Ausrufezeichen über ihm, klick es an. Sonst klick auf das Mini, dann fragt es dich etwas. Ein Rechtsklick zeigt mehr, auch ein Ballspiel und den Weg nach Hause.', target: () => see('.petSay') || see('.miniPet .questMark') || see('.miniPet'), enter() { goBoard(); asked = !!see('.petSay'); }, skip: () => !activeMini() || S.settings.miniPet === false && !S.itemsOf(boardId).some((it) => it.eaten), done: () => !!see('.petSay') !== asked },
     { title: 'Karteikarten in einem Klick', text: 'Klick mit rechts auf „Karteikarten“, dann auf „Neue Karteikarte“.', target: () => see('#navReview'), done: () => !!see('.card-form') || !!see('.modal .daypick') },
-    { title: 'Und hier stellst du alles ein', text: 'Farben, Canvas, Lernziele. Diese Einführung findest du dort unter „Über Studymanabu“ wieder.', target: () => see('#settingsBtn'), last: true },
+    { title: 'Und hier stellst du alles ein', text: 'Farben, Canvas, Lernziele. Diese Einführung findest du dort unter „Über LoreCraft“ wieder.', target: () => see('#settingsBtn'), last: true },
   ];
 }
 export function tour(app, boardId) {

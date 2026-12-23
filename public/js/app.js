@@ -6,7 +6,7 @@ import {installPause} from './pauseHelper.js'
 import {studio,pages,newJournal,germanWords} from './studio.js';
 import { boards } from './boardsPage.js';
 import { introduction } from './einfuehrung.js';
-// Studymanabu app shell: routing, sidebar, search, settings and wiring of the views.
+// LoreCraft app shell: routing, sidebar, search, settings and wiring of the views.
 
 import * as S from './store.js';
 import { inApp, saveFile, onClose } from './net.js';
@@ -162,13 +162,13 @@ function drawCrumbs() {
   if (Object.hasOwn(pages,current.kind)) {
     // Die Lasche links zeigt die Seite schon an. Der Name erscheint nur, wenn die Leiste verborgen ist.
     box.append(h('span', { class: 'crumb cur page' }, t(pages[current.kind])));
-    document.title = t(pages[current.kind])+' · Studymanabu'; return;
+    document.title = t(pages[current.kind])+' · LoreCraft'; return;
   }
-  if (current.kind === 'cards') { box.append(h('span', { class: 'crumb cur page' }, t('Karteikarten'))); document.title = _t('Karteikarten · Studymanabu'); return; }
+  if (current.kind === 'cards') { box.append(h('span', { class: 'crumb cur page' }, t('Karteikarten'))); document.title = _t('Karteikarten · LoreCraft'); return; }
   if (current.kind === 'review') {
     const label = !current.id ? _t('Alle Karten') : current.id === '_new' ? _t('Neue Karten') : current.id === KB.NO_DECK ? _t('Ohne Stapel') : current.id.startsWith('exam:') ? _t('Prüfung') : scopeName(current.id) || KB.titleOf(current.id);
     box.append(h('a', { href: '#/cards', class: 'crumb' }, h('span', { class: 'ic', html: symbol('cards', 15) }), h('span', { class: 't' }, _t('Karteikarten'))), h('span', { class: 'crumb-sep', html: icons.chevron }), h('span', { class: 'crumb cur' }, h('span', { class: 't' }, _T`Üben: ${label}`)));
-    document.title = _t('Üben · Studymanabu');
+    document.title = _t('Üben · LoreCraft');
     return;
   }
   const n = S.nodes.get(current.id);
@@ -186,7 +186,7 @@ function drawCrumbs() {
   }
   const board = current.kind === 'board' || n.kind === 'board';
   box.append(h('span', { class: 'crumb cur' }, h('span', { class: 'ic ' + (board ? 'ic-board' : 'ic-doc'), html: symbol(board ? 'board' : 'doc', 15) }), h('span', { class: 't' }, KB.titleOf(n.id))));
-  document.title = `${KB.titleOf(n.id)} · Studymanabu`;
+  document.title = `${KB.titleOf(n.id)} · LoreCraft`;
 }
 
 function docMenu(e, id) {
@@ -591,7 +591,7 @@ function drawSide() {
   if ($('.nav [data-page=home]').nextElementSibling !== $(first)) $('.nav [data-page=home]').after($(first));
   $('.nav-extra [data-page=words]').hidden = !germanWords();
   $('#moreBtn .peek').innerHTML = ['kana', ...(germanWords() ? ['words'] : []), 'album'].map((k) => symbol(k, 15, 1.6)).join('');
-  $('#brand').title = 'Studymanabu ' + (S.meta.version || '');
+  $('#brand').title = 'LoreCraft ' + (S.meta.version || '');
   const here = EXTRA.includes(current?.kind), more = here || !!S.settings.navMore;
   $('#moreNav').hidden = !more; $('#moreBtn').setAttribute('aria-expanded', String(more));
   $('#moreBtn').classList.toggle('open', more); $('#moreBtn').disabled = here;
@@ -790,7 +790,7 @@ function openSettings(tab) {
 function exportMarkdown() {
   const parts = [...KB.topLevel(), ...KB.decks()].map((n) => KB.outlineText(n.id, 5e6));
   const blob = new Blob([parts.join('\n\n')], { type: 'text/markdown' });
-  saveFile(`studymanabu-${new Date().toISOString().slice(0, 10)}.md`, blob).then((place) => { if (place) toast(t('Gespeichert: {f}', { f: place })); }).catch((e) => toast(t(String(e?.message || e)), { error: true }));
+  saveFile(`lorecraft-${new Date().toISOString().slice(0, 10)}.md`, blob).then((place) => { if (place) toast(t('Gespeichert: {f}', { f: place })); }).catch((e) => toast(t(String(e?.message || e)), { error: true }));
 }
 
 function applyTheme() {
@@ -818,7 +818,7 @@ function updateSaveState() {
     el.replaceChildren(st === 'error' ? word : h('span', { class: 'sr', html: '' }, word), st === 'saved' ? h('i', { html: symbol('check', 15, 2) }) : st === 'saving' ? h('i', { class: 'saving-dot' }) : '');
   }
   el.classList.toggle('error', st === 'error');
-  el.title = st === 'error' ? t('Fehler: {e}. Studymanabu versucht es weiter.', { e: S.saveState.error }) : `${word}. ${t('Alles wird automatisch auf diesem Rechner gespeichert.')}`;
+  el.title = st === 'error' ? t('Fehler: {e}. LoreCraft versucht es weiter.', { e: S.saveState.error }) : `${word}. ${t('Alles wird automatisch auf diesem Rechner gespeichert.')}`;
 }
 let treeTimer = 0, lsTimer = 0;
 S.onChange((info) => {
@@ -842,7 +842,7 @@ setInterval(updateNav, 60000);
   } catch (e) {
     // Ohne Daten ist die gewählte Sprache nicht bekannt: dann gilt die des Rechners
     S.settings.lang ??= /^de\b/i.test(navigator.language || '') ? 'de' : 'en';
-    view.append(h('div', { class: 'review-done' }, h('h2', {}, _t('Studymanabu-Server nicht erreichbar')), h('p', {}, e.message)));
+    view.append(h('div', { class: 'review-done' }, h('h2', {}, _t('LoreCraft-Server nicht erreichbar')), h('p', {}, e.message)));
     return;
   }
   applyTheme();

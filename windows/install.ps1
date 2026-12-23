@@ -1,16 +1,16 @@
-﻿# Studymanabu fuer den aktuellen Windows-Benutzer installieren (keine Admin-Rechte noetig).
+﻿# LoreCraft fuer den aktuellen Windows-Benutzer installieren (keine Admin-Rechte noetig).
 #
 #   powershell -ExecutionPolicy Bypass -File windows\install.ps1 [-Autostart] [-NoPath]
 #
 # Legt an:
-#   %LOCALAPPDATA%\Programs\Studymanabu     Programmdateien
-#   Startmenue-Eintrag "Studymanabu"        oeffnet Studymanabu im eigenen App-Fenster
+#   %LOCALAPPDATA%\Programs\LoreCraft     Programmdateien
+#   Startmenue-Eintrag "LoreCraft"        oeffnet LoreCraft im eigenen App-Fenster
 #   Befehl "studycraft" im Benutzer-PATH   (abschaltbar mit -NoPath)
-#   -Autostart: startet den Studymanabu-Server unsichtbar bei der Anmeldung
+#   -Autostart: startet den LoreCraft-Server unsichtbar bei der Anmeldung
 # Deine Daten liegen getrennt davon in %APPDATA%\studycraft und bleiben bei Updates erhalten.
 
 param(
-  [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Studymanabu'),
+  [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\LoreCraft'),
   [string]$StartMenuDir = (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
   [string]$StartupDir = (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'),
   [switch]$Autostart,
@@ -29,7 +29,7 @@ if (-not $node) {
 $ver = (& $node.Source -p 'process.versions.node').Trim()
 $parts = $ver.Split('.')
 if ([int]$parts[0] -lt 22 -or ([int]$parts[0] -eq 22 -and [int]$parts[1] -lt 13)) {
-  Write-Host "Studymanabu braucht Node.js 22.13 oder neuer (gefunden: $ver)." -ForegroundColor Red
+  Write-Host "LoreCraft braucht Node.js 22.13 oder neuer (gefunden: $ver)." -ForegroundColor Red
   Write-Host 'Aktualisieren mit:  winget upgrade OpenJS.NodeJS.LTS'
   exit 1
 }
@@ -61,12 +61,12 @@ function New-Shortcut($path, $arguments, $description) {
   $lnk.Save()
 }
 New-Item -ItemType Directory -Force -Path $StartMenuDir | Out-Null
-New-Shortcut (Join-Path $StartMenuDir 'Studymanabu.lnk') "`"$server`" --app" 'Notizen, unendliches Canvas und Karteikarten'
+New-Shortcut (Join-Path $StartMenuDir 'LoreCraft.lnk') "`"$server`" --app" 'Notizen, unendliches Canvas und Karteikarten'
 
-$startupLnk = Join-Path $StartupDir 'Studymanabu (Hintergrund).lnk'
+$startupLnk = Join-Path $StartupDir 'LoreCraft (Hintergrund).lnk'
 if ($Autostart) {
   New-Item -ItemType Directory -Force -Path $StartupDir | Out-Null
-  New-Shortcut $startupLnk "`"$server`"" 'Startet den Studymanabu-Server bei der Anmeldung'
+  New-Shortcut $startupLnk "`"$server`"" 'Startet den LoreCraft-Server bei der Anmeldung'
 } elseif (Test-Path $startupLnk) {
   Remove-Item -Force $startupLnk
 }
@@ -89,7 +89,7 @@ if (-not $NoPath) {
 }
 
 Write-Host ''
-Write-Host "Studymanabu ist installiert in $InstallDir" -ForegroundColor Green
-Write-Host 'Starten: Startmenue -> Studymanabu   oder im Terminal: studycraft'
+Write-Host "LoreCraft ist installiert in $InstallDir" -ForegroundColor Green
+Write-Host 'Starten: Startmenue -> LoreCraft   oder im Terminal: studycraft'
 Write-Host "Deine Daten: $(Join-Path $env:APPDATA 'studycraft')"
 if ($Autostart) { Write-Host 'Autostart ist eingeschaltet.' }

@@ -1,9 +1,9 @@
 [package]
 name = "studycraft"
-version = "1.10.0"
+version = "1.11.0"
 edition = "2021"
 license = "MIT"
-description = "Notes, an infinite canvas and flashcards"
+description = "Learn with Minis: notes, an infinite canvas and flashcards"
 
 # A library as well, because Android starts the app through it.
 [lib]

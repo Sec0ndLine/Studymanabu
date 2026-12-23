@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Installs (or updates) Studymanabu for the current user on Linux - no root needed:
+# Installs (or updates) LoreCraft for the current user on Linux - no root needed:
 #   ~/.local/share/studycraft-app   program files
 #   ~/.local/bin/studycraft         start command
 #   app menu entry + icon, optional autostart of the background server (systemd --user)
@@ -11,7 +11,7 @@ set -eu
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Fehlt: $1"; exit 1; }; }
 if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js fehlt. Studymanabu braucht Node.js 22.13 oder neuer."
+  echo "Node.js fehlt. LoreCraft braucht Node.js 22.13 oder neuer."
   echo "Linux Mint / Ubuntu (das apt-Paket ist zu alt), z. B. mit nvm:"
   echo "  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash"
   echo "  # Terminal neu öffnen, dann:"
@@ -21,7 +21,7 @@ fi
 NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
 NODE_MINOR=$(node -p 'process.versions.node.split(".")[1]')
 if [ "$NODE_MAJOR" -lt 22 ] || { [ "$NODE_MAJOR" -eq 22 ] && [ "$NODE_MINOR" -lt 13 ]; }; then
-  echo "Studymanabu braucht Node.js 22.13 oder neuer (gefunden: $(node -v))."
+  echo "LoreCraft braucht Node.js 22.13 oder neuer (gefunden: $(node -v))."
   echo "Neuere Version z. B. mit nvm: nvm install 22   (siehe README)"
   exit 1
 fi
@@ -72,6 +72,6 @@ elif command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet 
   systemctl --user restart studycraft.service || true
 fi
 
-echo "Fertig. Start über das App-Menü (\"Studymanabu\") oder im Terminal: studycraft"
+echo "Fertig. Start über das App-Menü (\"LoreCraft\") oder im Terminal: studycraft"
 echo "Deine Daten: $DATA_HOME/studycraft"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "Hinweis: $BIN ist nicht im PATH. Abmelden und neu anmelden hilft meist (Linux Mint nimmt ~/.local/bin dann automatisch auf)." ;; esac

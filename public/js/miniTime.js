@@ -63,7 +63,7 @@ export function installClock(){
  const pause=()=>{sample(true);flush()}
  for(const event of ['blur','pagehide','beforeunload'])window.addEventListener(event,pause,{capture:true})
  const resume=()=>{
-  // The active card can change in another Studymanabu window.
+  // The active card can change in another LoreCraft window.
   if(enabled){
    flush()
    current=activeMini()

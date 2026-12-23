@@ -216,6 +216,7 @@
 .set-about-hero > div { flex: 1; min-width: 180px; }
 .set-about-hero h3 { margin: 0; font-size: 26px; letter-spacing: -.03em; }
 .set-about-hero p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+.set-about-hero p.set-motto { margin-top: 2px; color: var(--ink); font-weight: 600; }
 .set-version { font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 99px; background: var(--action, var(--accent)); color: var(--action-ink, var(--accent-ink)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-timeline { position: relative; padding-left: 22px; }
 .set-timeline::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); border-radius: 2px; }
@@ -290,7 +291,7 @@
 .set-whatsnew .set-release::before { display: none; }
 .set-whatsnew ul { padding-left: 18px; margin: 4px 0 0; line-height: 1.6; color: var(--ink-2); }
 
-/* Über Studymanabu: goldener Rahmen wie ein frisch freigeschalteter Erfolg */
+/* Über LoreCraft: goldener Rahmen wie ein frisch freigeschalteter Erfolg */
 @property --set-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .set-about-hero.achieved { position: relative; isolation: isolate; border-color: transparent; overflow: visible;
   animation: set-ach-pop .7s cubic-bezier(.2,1.5,.4,1) both, set-ach-glow 1.6s ease-out .25s both, set-ach-breathe 4s ease-in-out 2s infinite; }

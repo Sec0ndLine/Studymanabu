@@ -1,7 +1,7 @@
 {
-  "name": "Studymanabu",
-  "short_name": "Studymanabu",
-  "description": "Notes, an infinite canvas and flashcards",
+  "name": "LoreCraft",
+  "short_name": "LoreCraft",
+  "description": "Learn with Minis: notes, an infinite canvas and flashcards",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#842D41",

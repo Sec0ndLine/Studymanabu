@@ -15,8 +15,14 @@ import { pauseOn, pauseFest, pauseNeu } from './pauseHelper.js';
 
 // Neuigkeiten je Version (neueste zuerst). Bei jedem Update hier ergänzen.
 export const CHANGELOG = [
-  { v: '1.10.0', date: '22.12.2026', items: [
+  { v: '1.11.0', date: '23.12.2026', items: [
+    'Studymanabu heißt jetzt LoreCraft, mit dem Untertitel „Lernen mit Minis“. „Lore“ ist überliefertes Wissen (verwandt mit „Lehre“), „Craft“ heißt, etwas daraus zu machen',
+    'Deine Notizen, Karten, Minis und Sicherungen bleiben, wie und wo sie sind',
     'Neu: Aus Anki importieren. Stapel, Karten, Bilder und Lernstand kommen aus .apkg- und .colpkg-Dateien mit, als ein Schritt, den du rückgängig machen kannst',
+    'Canvas: Das goldene Ausrufezeichen über den Minis ist kleiner und bewegt sich lebendiger',
+    'Canvas: Verschieben und Ziehen laufen flüssiger, auch wenn viel darauf liegt',
+  ] },
+  { v: '1.10.0', date: '22.12.2026', items: [
     'Neue Einführung: Richte dir Startseite, Farben und Canvas ein und probiere die wichtigsten Handgriffe gleich aus. Du findest sie auch unter Einstellungen › Über Studymanabu',
     'Farben: Deine Hauptfarbe färbt jetzt die ganze App, nicht nur die Schrift. Dazu wählst du eine Komplementärfarbe, auf Wunsch beide ganz frei',
     'Canvas steht jetzt oben in der Leiste neben Karteikarten und zeigt deine Flächen als kleine Bilder',
@@ -257,7 +263,7 @@ const SECTIONS = [
   { id: 'board', label: 'Canvas', sub: 'Mausrad, Raster, Stift' },
   { id: 'look', label: 'Darstellung', sub: 'Hell oder dunkel, eigene Farben' },
   { id: 'data', label: 'Daten', sub: 'Speicherort, Sicherungen, Export' },
-  { id: 'about', label: 'Über Studymanabu', sub: 'Version und Neuigkeiten' },
+  { id: 'about', label: 'Über LoreCraft', sub: 'Version und Neuigkeiten' },
 ];
 const ALIAS = { plan: 'plan', ai: 'ai', learn: 'learn', board: 'board', look: 'look', data: 'data', about: 'about' };
 
@@ -419,7 +425,7 @@ export async function openSettings(tab, deps) {
 
   const sheet = h('div', { class: 'set-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Einstellungen') },
     h('aside', { class: 'set-side' },
-      h('div', { class: 'set-head' }, h('img', { src: '/icon.svg', alt: '', width: 28, height: 28 }), h('div', {}, h('strong', {}, t('Einstellungen')), h('small', {}, 'Studymanabu ' + (S.meta.version || '')))),
+      h('div', { class: 'set-head' }, h('img', { src: '/icon.svg', alt: '', width: 28, height: 28 }), h('div', {}, h('strong', {}, t('Einstellungen')), h('small', {}, 'LoreCraft ' + (S.meta.version || '')))),
       h('label', { class: 'set-search-wrap' }, svg(ICON.search, 16), search, h('kbd', {}, t('Strg F'))),
       nav),
     h('section', { class: 'set-main' },
@@ -491,7 +497,7 @@ async function buildRows(ctx, put, flash, rerender) {
 
   // ---- Lern-Profil ----
   add({ sec: 'plan', block: () => planBlock(put, flash, rerender) });
-  add({ sec: 'plan', title: 'Lern-Profil', keys: 'prüfung plan zeit minuten automatisch profil exam plan time minutes automatic profile learning', hint: 'Prüfungsdatum und tägliche Lernzeit eingeben, Studymanabu stellt den Rest ein.', ctl: () => h('button', { class: 'set-btn', onclick: () => document.querySelector('.set-nav-item[data-s="plan"]')?.click() }, t('Öffnen')), hidden: true });
+  add({ sec: 'plan', title: 'Lern-Profil', keys: 'prüfung plan zeit minuten automatisch profil exam plan time minutes automatic profile learning', hint: 'Prüfungsdatum und tägliche Lernzeit eingeben, LoreCraft stellt den Rest ein.', ctl: () => h('button', { class: 'set-btn', onclick: () => document.querySelector('.set-nav-item[data-s="plan"]')?.click() }, t('Öffnen')), hidden: true });
 
   // ---- Lernen ----
   add({ sec: 'learn', group: 'Ziele & Serie', title: 'Tagesziel', keys: 'ziel menge fällig rückstand goal daily amount due backlog',
@@ -689,7 +695,7 @@ async function buildRows(ctx, put, flash, rerender) {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || r.status);
         S.halt();
-        toast(t('Wiederhergestellt. Studymanabu wird neu geladen …'));
+        toast(t('Wiederhergestellt. LoreCraft wird neu geladen …'));
         ACH.unlock('zeitreise', { later: true });
         setTimeout(() => location.reload(), 700);
       } catch (e) { toast(t('Wiederherstellen fehlgeschlagen: {e}', { e: e.message })); }
@@ -718,22 +724,22 @@ async function buildRows(ctx, put, flash, rerender) {
     h('div', { class: 'set-about-hero achieved' },
       h('span', { class: 'set-sparks', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('i', { style: { '--i': i } }))),
       h('img', { src: '/icon.svg', alt: '', width: 72, height: 72, class: 'set-about-icon', onclick: (e) => { ACH.iconClick(); e.currentTarget.animate([{ transform: 'scale(.9) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.6,.4,1)' }); } }),
-      h('div', {}, h('h3', {}, 'Studymanabu'), h('p', {}, t('Notizen, Canvas und Karteikarten. Alles lokal auf deinem Rechner.'))),
+      h('div', {}, h('h3', {}, 'LoreCraft'), h('p', { class: 'set-motto' }, t('Lernen mit Minis')), h('p', {}, t('Notizen, Canvas und Karteikarten. Alles lokal auf deinem Rechner.'))),
       h('span', { class: 'set-version' }, t('Version {v}', { v: S.meta.version || '?' }))),
     h('div', { class: 'set-support' },
       h('div', {}, h('b', {}, t('Einführung')), h('p', {}, t('Die App einrichten und die wichtigsten Handgriffe ausprobieren. Deine Daten bleiben, wie sie sind.'))),
       h('button', { class: 'set-btn', onclick: startIntro }, t('Einführung starten'))),
     canSupport() ? h('div', { class: 'set-support' },
-      h('div', {}, h('b', {}, t('Studymanabu unterstützen')), h('p', {}, t('Studymanabu ist kostenlos, und das bleibt so. Wenn es dir beim Lernen hilft, freue ich mich über eine kleine Spende.'))),
+      h('div', {}, h('b', {}, t('LoreCraft unterstützen')), h('p', {}, t('LoreCraft ist kostenlos, und das bleibt so. Wenn es dir beim Lernen hilft, freue ich mich über eine kleine Spende.'))),
       h('button', { class: 'set-btn primary', onclick: () => openOutside(SUPPORT_URL) }, t('Spende an den Entwickler'))) : null,
     ACH.collection(),
     h('div', { class: 'set-timeline' }, CHANGELOG.map((e, i) => h('div', { class: 'set-release' + (e.v === S.meta.version ? ' current' : '') + (i === 0 ? ' first' : '') },
       h('div', { class: 'set-release-head' }, h('b', {}, e.v), h('small', {}, day(e.date)), e.v === S.meta.version ? h('span', { class: 'set-pill ok' }, t('Installiert')) : null),
       h('ul', {}, e.items.map((x) => h('li', {}, t(x)))))))) });
-  if (canSupport()) add({ sec: 'about', title: 'Studymanabu unterstützen', keys: 'spende spenden unterstützen kaffee entwickler donate donation support', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: () => openOutside(SUPPORT_URL) }, t('Öffnen')), hidden: true });
-  add({ sec: 'about', title: 'Geheime Erfolge', keys: 'erfolge erfolg geheim trophäe abzeichen achievements secret trophy badge', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: () => document.querySelector('.set-nav-item[data-s="about"]')?.click() }, t('Öffnen')), hidden: true });
-  add({ sec: 'about', title: 'Einführung', keys: 'tutorial hilfe rundgang einrichten anleitung introduction tour help setup', hint: 'In „Über Studymanabu“.', ctl: () => h('button', { class: 'set-btn', onclick: startIntro }, t('Öffnen')), hidden: true });
-  add({ sec: 'about', title: 'Version', keys: 'version update neu changelog neuigkeiten whats new news release', hint: 'Studymanabu ' + (S.meta.version || '?'), ctl: () => '', hidden: true });
+  if (canSupport()) add({ sec: 'about', title: 'LoreCraft unterstützen', keys: 'spende spenden unterstützen kaffee entwickler donate donation support', hint: 'In „Über LoreCraft“.', ctl: () => h('button', { class: 'set-btn', onclick: () => openOutside(SUPPORT_URL) }, t('Öffnen')), hidden: true });
+  add({ sec: 'about', title: 'Geheime Erfolge', keys: 'erfolge erfolg geheim trophäe abzeichen achievements secret trophy badge', hint: 'In „Über LoreCraft“.', ctl: () => h('button', { class: 'set-btn', onclick: () => document.querySelector('.set-nav-item[data-s="about"]')?.click() }, t('Öffnen')), hidden: true });
+  add({ sec: 'about', title: 'Einführung', keys: 'tutorial hilfe rundgang einrichten anleitung introduction tour help setup', hint: 'In „Über LoreCraft“.', ctl: () => h('button', { class: 'set-btn', onclick: startIntro }, t('Öffnen')), hidden: true });
+  add({ sec: 'about', title: 'Version', keys: 'version update neu changelog neuigkeiten whats new news release', hint: 'LoreCraft ' + (S.meta.version || '?'), ctl: () => '', hidden: true });
 
   // Zeilen mit hidden: true tauchen nur in Suchergebnissen auf
   return rows;
@@ -916,7 +922,7 @@ export function maybeShowWhatsNew(openSettingsFn) {
   const news = seen ? CHANGELOG.filter((e) => cmpV(e.v, cur) <= 0 && cmpV(e.v, seen) > 0) : CHANGELOG.filter((e) => e.v === cur);
   if (!news.length) return;
   const body = h('div', { class: 'set-whatsnew' },
-    h('div', { class: 'set-whatsnew-hero' }, h('img', { src: '/icon.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('small', {}, t('Update installiert')), h('h3', {}, 'Studymanabu ' + cur))),
+    h('div', { class: 'set-whatsnew-hero' }, h('img', { src: '/icon.svg', alt: '', width: 56, height: 56 }), h('div', {}, h('small', {}, t('Update installiert')), h('h3', {}, 'LoreCraft ' + cur))),
     news.map((e) => h('div', { class: 'set-release' }, news.length > 1 ? h('div', { class: 'set-release-head' }, h('b', {}, e.v), h('small', {}, day(e.date))) : null, h('ul', {}, e.items.map((x) => h('li', {}, t(x)))))));
   modal(t('Was ist neu'), body, [
     { label: t('Alle Versionen'), class: 'ghost', run: (c) => { c(); openSettingsFn('about'); } },

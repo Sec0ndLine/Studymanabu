@@ -284,7 +284,10 @@ html.armed,html.armed *:not(input,textarea,[contenteditable],[contenteditable] *
 .eggsBox::backdrop{background:#1a1014a6}
 .eggs{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px 22px;text-align:center}
 .eggLang{position:absolute;top:14px;right:16px;z-index:1}
-.eggLang+.eggs{padding-top:68px}
+.eggBrand{display:flex;flex-direction:column;align-items:center;gap:2px;padding:64px 20px 0;text-align:center}
+.eggBrand b{font:400 30px/1.15 Georgia,"Times New Roman","Liberation Serif",serif}
+.eggBrand span{font-size:14px;color:var(--ink-2)}
+.eggBrand+.eggs{padding-top:20px}
 .eggs h2{margin:0;font-size:clamp(22px,4vw,30px)}
 .eggs>p{max-width:52ch;margin:0;color:var(--ink-2)}
 .eggRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,2vw,18px);width:100%;max-width:620px;margin:14px 0 4px}

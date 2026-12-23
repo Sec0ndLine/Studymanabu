@@ -31,7 +31,7 @@ function bild(jetzt) {
 const los = () => { raf ||= requestAnimationFrame(bild); };
 const zug = (ms, fn, gilt) => new Promise((res, rej) => { aufgaben.add({ ms, fn, gilt, res, rej }); los(); });
 
-// ---------- Pixelbilder: eigene Puffer je Ziel, dunkle Kontur wie in der Karte von Studymanabu ----------
+// ---------- Pixelbilder: eigene Puffer je Ziel, dunkle Kontur wie in der Karte von LoreCraft ----------
 const RAND = 29;
 function kontur(B, n) {
   const O = B.slice(), voll = (x, y) => { if (x < 0 || y < 0 || x >= n || y >= n) return false; const c = B[y * n + x]; return c > 0 && c !== 8 && c !== 20; };

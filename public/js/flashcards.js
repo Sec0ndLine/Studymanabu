@@ -492,7 +492,7 @@ export function mountFlashcards(view, tab, app) {
     const list = exams().sort((a, b) => a.date.localeCompare(b.date));
     const head = h('div', { class: 'fch-filters' }, h('button', { class: 'btn primary', onclick: () => newExam() }, _t('+ Prüfung anlegen')), h('span', { class: 'count' }, _t('Ein Lernplan verteilt die neuen Karten der gewählten Stapel und Dokumente gleichmäßig auf die Tage bis zur Prüfung.')));
     body.append(head);
-    if (!list.length) { body.append(h('section', { class: 'fch-card' }, h('h3', {}, _t('Meistere die nächste Prüfung mit einem Lernplan')), h('p', { class: 'empty' }, _t('Lege eine Prüfung an, wähle Stapel oder Dokumente und das Datum. Studymanabu sagt dir dann jeden Tag, wie viele neue Karten dran sind, und hält die Wiederholungen bis zum Termin frisch.')))); return; }
+    if (!list.length) { body.append(h('section', { class: 'fch-card' }, h('h3', {}, _t('Meistere die nächste Prüfung mit einem Lernplan')), h('p', { class: 'empty' }, _t('Lege eine Prüfung an, wähle Stapel oder Dokumente und das Datum. LoreCraft sagt dir dann jeden Tag, wie viele neue Karten dran sind, und hält die Wiederholungen bis zum Termin frisch.')))); return; }
     for (const e of list) {
       const p = examPlanFor(e, now);
       const learned = p.total - p.toLearn;

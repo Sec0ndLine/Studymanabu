@@ -10,7 +10,7 @@ for (const f of ['settings.js', 'lernstand.js', 'erfolge.js']) for (const m of f
 const ok = (w) => sp.correct(w) || sp.correct(w.toLowerCase()) || sp.correct(w[0].toUpperCase() + w.slice(1));
 const compound = (w) => { for (let i = 3; i <= w.length - 3; i++) { const a = w.slice(0, i), b = w.slice(i); const b2 = b[0].toUpperCase() + b.slice(1);
   for (const head of [a, a.replace(/s$/, ''), a.replace(/n$/, ''), a.replace(/en$/, '')]) if (head.length > 2 && ok(head) && (ok(b2) || ok(b) || compound(b2))) return true; } return false; };
-const ALLOW = new Set(['Holo', 'Std', 'qwen', 'Cloud', 'Studymanabu', 'Canvas', 'Ollama', 'ollama', 'qwen3', 'Anthropic', 'Claude', 'Markdown', 'FSRS', 'Trackpad', 'Freeze', 'Eldertal', 'Hiragana', 'ai', 'json', 'pull', 'com', 'Strg', 'Esc', 'OK', 'KI', 'API', 'Proxy', 'Update', 'Changelog']);
+const ALLOW = new Set(['Holo', 'Std', 'qwen', 'Cloud', 'LoreCraft', 'Canvas', 'Ollama', 'ollama', 'qwen3', 'Anthropic', 'Claude', 'Markdown', 'FSRS', 'Trackpad', 'Freeze', 'Eldertal', 'Hiragana', 'ai', 'json', 'pull', 'com', 'Strg', 'Esc', 'OK', 'KI', 'API', 'Proxy', 'Update', 'Changelog']);
 const bad = new Map(), comp = new Map();
 for (const t of new Set(texts)) for (const w of t.replace(/\{[^}]*\}/g, ' ').match(/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g) || []) {
   for (const part of w.split('-')) { if (part.length < 2 || ALLOW.has(part) || /^[A-Z]+$/.test(part)) continue;

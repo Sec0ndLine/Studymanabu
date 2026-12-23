@@ -45,8 +45,8 @@ jobs:
           dpkg-deb -x ausgabe/*.deb "$work/deb"
           cp ausgabe/*.AppImage "$work/app"
           chmod +x "$work/app"
-          (cd "$work" && ./app --appimage-extract usr/bin/studymanabu > /dev/null)
-          for file in "$work/deb/usr/bin/studymanabu" "$work/squashfs-root/usr/bin/studymanabu"; do
+          (cd "$work" && ./app --appimage-extract usr/bin/lorecraft > /dev/null)
+          for file in "$work/deb/usr/bin/lorecraft" "$work/squashfs-root/usr/bin/lorecraft"; do
             test -s "$file"
             if grep -aqE '/home/[A-Za-z0-9]' "$file"; then
               echo "::error::The app contains a home folder."
@@ -94,5 +94,5 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS
           sha256sum -- *-Windows-Installer.exe >> SHA256SUMS
-          gh release create "$TAG" --draft --verify-tag --title "Studymanabu ${TAG#v}" \
+          gh release create "$TAG" --draft --verify-tag --title "LoreCraft ${TAG#v}" \
             --notes "Draft. Add the text for this version, test the files, then publish." -- *

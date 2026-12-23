@@ -1,5 +1,5 @@
 [Unit]
-Description=Studymanabu (local notes, canvas and flashcards)
+Description=LoreCraft (local notes, canvas and flashcards)
 
 [Service]
 ExecStart=@NODE@ @APP@/server.js
